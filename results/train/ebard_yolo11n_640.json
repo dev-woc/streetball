@@ -1,0 +1,16 @@
+{
+  "base_model": "weights/yolo11n.pt",
+  "data": "/run/media/jordan/WOC/code/streetball/configs/data_ebard.yaml",
+  "imgsz": 640,
+  "epochs": 50,
+  "batch": 8,
+  "seed": 0,
+  "deterministic": false,
+  "patience": 15,
+  "amp": false,
+  "workers": 8,
+  "project": "/run/media/jordan/WOC/code/streetball/runs/train",
+  "name": "ebard_yolo11n_640",
+  "exist_ok": true,
+  "plots": true
+}

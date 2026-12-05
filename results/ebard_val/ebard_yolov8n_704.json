@@ -1,0 +1,30 @@
+{
+  "weights": "weights/ebard/BODD_yolov8n_0001.pt",
+  "imgsz": 704,
+  "n_images": 180,
+  "labeled": true,
+  "gpu": "NVIDIA GeForce GTX 1060 6GB",
+  "timing": "model.predict on a decoded frame (pre/post-process + inference), batch 1",
+  "ms_per_frame": 7.02,
+  "fps": 142.4,
+  "frac_frames_ball_detected": 0.5222,
+  "mean_players_detected": 10.55,
+  "per_class": {
+    "player": {
+      "ap50": 0.963,
+      "recall": 0.9337,
+      "n_gt": 1915.0
+    },
+    "ball": {
+      "ap50": 0.6998,
+      "recall": 0.54,
+      "n_gt": 150.0
+    },
+    "hoop": {
+      "ap50": 0.9847,
+      "recall": 0.9742,
+      "n_gt": 155.0
+    }
+  },
+  "map50": 0.8825
+}

@@ -1,0 +1,6 @@
+.venv
+data
+runs
+*.mp4
+*.mov
+.claude

@@ -1,0 +1,10 @@
+# E-BARD in project class ids. Built by scripts/prepare_ebard.sh.
+# val here is E-BARD's test folder (checkpoint selection); our harness scores on E-BARD's
+# val folder afterwards. All splits share games (E-BARD splits by frame).
+path: ../data/external/ebard/project
+train: train/images
+val: test/images
+names:
+  0: player
+  1: ball
+  2: hoop

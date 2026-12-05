@@ -1,0 +1,92 @@
+"""Command-line entry point."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from streetball.env import gpu_report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="streetball")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("doctor", help="check the GPU environment")
+
+    s = sub.add_parser("sample", help="sample frames from game videos for labeling")
+    s.add_argument("videos", nargs="+", type=Path)
+    s.add_argument("--out", type=Path, default=Path("data/frames"))
+    s.add_argument("-n", type=int, default=150, help="frames per video")
+    s.add_argument("--seed", type=int, default=0)
+
+    b = sub.add_parser("baseline", help="run a YOLO model over frames, score vs labels")
+    b.add_argument("frames", type=Path)
+    b.add_argument("--weights", default="yolo11n.pt")
+    b.add_argument(
+        "--labels",
+        type=Path,
+        default=None,
+        help="label dir mirroring frames/ (default: .txt next to each image)",
+    )
+    b.add_argument("--imgsz", type=int, default=640)
+    b.add_argument("--out", type=Path, default=Path("results/baseline.json"))
+
+    i = sub.add_parser("import-labels", help="rewrite external YOLO labels into project ids")
+    i.add_argument("src", type=Path, help="label dir of the external dataset")
+    i.add_argument("dst", type=Path)
+    i.add_argument(
+        "--names", required=True, help="the dataset's class names in id order, comma-separated"
+    )
+
+    t = sub.add_parser("train", help="fine-tune YOLO on a project-class dataset")
+    t.add_argument("data", type=Path, help="Ultralytics dataset yaml")
+    t.add_argument("--model", default="weights/yolo11n.pt")
+    t.add_argument("--imgsz", type=int, default=640)
+    t.add_argument("--epochs", type=int, default=50)
+    t.add_argument("--batch", type=int, default=8)
+    t.add_argument("--name", default="ebard_yolo11n_640")
+    t.add_argument("--seed", type=int, default=0)
+
+    args = parser.parse_args(argv)
+
+    if args.cmd == "doctor":
+        report = gpu_report()
+        print(json.dumps(report.as_dict(), indent=2))
+        return 0 if report.cuda_available and report.matmul_ok else 1
+    if args.cmd == "sample":
+        from streetball.sample import sample_video
+
+        for v in args.videos:
+            rows = sample_video(v, args.out, args.n, args.seed)
+            print(f"{v.name}: {len(rows)} frames -> {args.out / v.stem}")
+        return 0
+    if args.cmd == "baseline":
+        from streetball.baseline import run
+
+        print(
+            json.dumps(
+                run(args.frames, args.weights, args.labels, args.imgsz, out=args.out), indent=2
+            )
+        )
+        return 0
+    if args.cmd == "import-labels":
+        from streetball.importer import convert_labels
+
+        counts = convert_labels(args.src, args.dst, args.names.split(","))
+        print(json.dumps(dict(counts)))
+        return 0
+    if args.cmd == "train":
+        from streetball.train import train
+
+        out = train(
+            args.data, args.model, args.imgsz, args.epochs, args.batch, args.name, args.seed
+        )
+        print(out)
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

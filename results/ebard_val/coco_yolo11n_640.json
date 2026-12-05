@@ -1,0 +1,30 @@
+{
+  "weights": "weights/yolo11n.pt",
+  "imgsz": 640,
+  "n_images": 180,
+  "labeled": true,
+  "gpu": "NVIDIA GeForce GTX 1060 6GB",
+  "timing": "model.predict on a decoded frame (pre/post-process + inference), batch 1",
+  "ms_per_frame": 12.29,
+  "fps": 81.3,
+  "frac_frames_ball_detected": 0.0722,
+  "mean_players_detected": 10.21,
+  "per_class": {
+    "player": {
+      "ap50": 0.757,
+      "recall": 0.7144,
+      "n_gt": 1915.0
+    },
+    "ball": {
+      "ap50": 0.0141,
+      "recall": 0.02,
+      "n_gt": 150.0
+    },
+    "hoop": {
+      "ap50": 0.0,
+      "recall": 0.0,
+      "n_gt": 155.0
+    }
+  },
+  "map50": 0.2571
+}

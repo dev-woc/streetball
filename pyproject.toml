@@ -1,0 +1,65 @@
+[project]
+name = "streetball"
+version = "0.0.1"
+description = "Per-player box-score stats from phone video of pickup basketball."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python>=4.10",
+]
+
+[project.scripts]
+streetball = "streetball.cli:main"
+
+[dependency-groups]
+# Heavy GPU stack. CI skips it with `--no-group ml`.
+ml = [
+    "torch>=2.5",
+    "torchvision>=0.20",
+    "ultralytics>=8.3",
+]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.uv]
+default-groups = ["dev", "ml"]
+
+# cu126 wheels still ship sm_61 (Pascal) kernels; cu128+ builds dropped them.
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["gpu: needs a CUDA device (skipped in CI)"]
+
+# Ultralytics' hints don't hold up under strict mode, and CI doesn't install it.
+[[tool.mypy.overrides]]
+module = ["ultralytics", "ultralytics.*"]
+follow_imports = "skip"
+follow_untyped_imports = false
