@@ -40,6 +40,13 @@ def main(argv: list[str] | None = None) -> int:
         "--names", required=True, help="the dataset's class names in id order, comma-separated"
     )
 
+    ig = sub.add_parser("ingest", help="validate and copy raw game footage (FR-1)")
+    ig.add_argument("videos", nargs="+", type=Path)
+    ig.add_argument("--dest", type=Path, default=Path("data/raw"))
+
+    cv = sub.add_parser("coverage", help="report filming coverage vs the M1 spec")
+    cv.add_argument("--root", type=Path, default=Path("data/raw"))
+
     t = sub.add_parser("train", help="fine-tune YOLO on a project-class dataset")
     t.add_argument("data", type=Path, help="Ultralytics dataset yaml")
     t.add_argument("--model", default="weights/yolo11n.pt")
@@ -77,6 +84,20 @@ def main(argv: list[str] | None = None) -> int:
         counts = convert_labels(args.src, args.dst, args.names.split(","))
         print(json.dumps(dict(counts)))
         return 0
+    if args.cmd == "ingest":
+        from streetball.ingest import ingest_paths
+
+        results = ingest_paths(args.videos, args.dest)
+        print(json.dumps([r.as_dict() for r in results], indent=2))
+        return 0 if all(r.accepted for r in results) else 1
+    if args.cmd == "coverage":
+        from streetball.coverage import build_report
+
+        cov_report = build_report(args.root)
+        print(json.dumps(cov_report.as_dict(), indent=2))
+        for note in cov_report.notes:
+            print(f"NOTE: {note}", file=sys.stderr)
+        return 0 if cov_report.filming_started and all(cov_report.checks.values()) else 1
     if args.cmd == "train":
         from streetball.train import train
 

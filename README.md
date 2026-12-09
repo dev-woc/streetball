@@ -12,6 +12,13 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 > Toolkit. Raw output in [`results/M0_VERIFICATION.md`](results/M0_VERIFICATION.md).
 > Numbers below get filled in by the eval harness, never by hand.
 
+> **M1 (Film): not started.** No game footage has been shot yet — the ingest
+> and coverage tooling below is ready, `data/raw/` is empty. See
+> [`docs/FILMING_CHECKLIST.md`](docs/FILMING_CHECKLIST.md) for the spec (5-10
+> games, 2+ hours, 2+ courts, day+evening, fixed elevated camera, 60fps where
+> the phone allows) and run `uv run streetball coverage` any time to check
+> real progress against it.
+
 ## Results
 
 | Metric | Pretrained | Fine-tuned | Target |
@@ -51,3 +58,13 @@ because newer CUDA builds dropped Pascal kernels.
 
 Raw footage stays local in `data/` (gitignored). Only consented demo clips are published.
 Splits are by game, never by frame.
+
+Ingest raw phone footage (validates container/resolution/fps, copies into
+`data/raw/`, writes a metadata sidecar per clip):
+
+```bash
+uv run streetball ingest /path/to/phone/clips/*.MOV --dest data/raw
+uv run streetball coverage   # reports games/hours/courts/day-evening vs the M1 spec
+```
+
+See [`docs/FILMING_CHECKLIST.md`](docs/FILMING_CHECKLIST.md) for the full filming spec.
