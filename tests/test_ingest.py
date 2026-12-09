@@ -79,3 +79,22 @@ def test_ingest_paths_mixed(tmp_path: Path) -> None:
     _write_video(bad, 30.0, (480, 360), 10)
     results = ingest_paths([good, bad], tmp_path / "raw")
     assert [r.accepted for r in results] == [True, False]
+
+
+def test_ingest_refuses_to_overwrite_different_clip_with_same_name(tmp_path: Path) -> None:
+    dest_root = tmp_path / "raw"
+    day1 = tmp_path / "day1" / "IMG_0001.mp4"
+    day2 = tmp_path / "day2" / "IMG_0001.mp4"
+    day1.parent.mkdir()
+    day2.parent.mkdir()
+    _write_video(day1, 30.0, (1920, 1080), 10)
+    _write_video(day2, 30.0, (1920, 1080), 20)
+
+    assert ingest_file(day1, dest_root).accepted
+    original = (dest_root / "IMG_0001.mp4").read_bytes()
+    second = ingest_file(day2, dest_root)
+    assert not second.accepted
+    assert any("already exists" in r for r in second.reasons)
+    assert (dest_root / "IMG_0001.mp4").read_bytes() == original
+    # re-ingesting the identical file is a no-op success
+    assert ingest_file(day1, dest_root).accepted

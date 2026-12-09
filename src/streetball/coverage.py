@@ -20,6 +20,11 @@ MIN_TOTAL_HOURS = 2.0
 MIN_COURTS = 2
 SESSIONS_REQUIRED = {"day", "evening"}
 
+CHECK_GAMES = f"games_in_range ({MIN_GAMES}-{TARGET_GAMES})"
+CHECK_HOURS = f"total_hours >= {MIN_TOTAL_HOURS}"
+CHECK_COURTS = f"courts >= {MIN_COURTS}"
+CHECK_SESSIONS = "day_and_evening_present"
+
 
 @dataclass(frozen=True)
 class GameEntry:
@@ -49,6 +54,7 @@ class CoverageReport:
     checks: dict[str, bool]
     notes: list[str]
     games: list[GameEntry]
+    unreadable: list[str]
 
     def as_dict(self) -> dict[str, object]:
         d = asdict(self)
@@ -66,12 +72,22 @@ def _load_sidecar(video: Path) -> dict[str, object] | None:
         return None
 
 
-def scan(root: Path) -> list[GameEntry]:
-    """Probe every video under root; metadata comes only from a real sidecar file."""
+def scan(root: Path) -> tuple[list[GameEntry], list[str]]:
+    """Probe every video under root; metadata comes only from a real sidecar file.
+
+    Returns (games, unreadable): files OpenCV can't open are listed, never counted.
+    """
     entries = []
-    videos = sorted(p for p in root.rglob("*") if p.suffix.lower() in ACCEPTED_SUFFIXES)
+    unreadable = []
+    videos = sorted(
+        p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in ACCEPTED_SUFFIXES
+    )
     for video in videos:
-        meta = probe(video)
+        try:
+            meta = probe(video)
+        except OSError:
+            unreadable.append(str(video))
+            continue
         sidecar = _load_sidecar(video) or {}
         court = sidecar.get("court")
         session = sidecar.get("session")
@@ -88,7 +104,7 @@ def scan(root: Path) -> list[GameEntry]:
                 camera_position=str(camera_position) if camera_position else None,
             )
         )
-    return entries
+    return entries, unreadable
 
 
 def build_report(root: Path) -> CoverageReport:
@@ -101,13 +117,19 @@ def build_report(root: Path) -> CoverageReport:
             courts=[],
             sessions_present=[],
             games_missing_metadata=[],
-            checks={k: False for k in ("games", "hours", "courts", "sessions")},
+            checks={k: False for k in (CHECK_GAMES, CHECK_HOURS, CHECK_COURTS, CHECK_SESSIONS)},
             notes=[f"{root} does not exist — filming has not started yet."],
             games=[],
+            unreadable=[],
         )
 
-    games = scan(root)
+    games, unreadable = scan(root)
     notes: list[str] = []
+    if unreadable:
+        notes.append(
+            f"{len(unreadable)} video file(s) could not be opened and were not counted: "
+            + ", ".join(unreadable)
+        )
     if not games:
         notes.append(f"No video files found under {root} — filming has not started yet.")
 
@@ -122,10 +144,10 @@ def build_report(root: Path) -> CoverageReport:
         )
 
     checks = {
-        "games_in_range (5-10)": MIN_GAMES <= len(games) <= TARGET_GAMES,
-        "total_hours >= 2.0": total_hours >= MIN_TOTAL_HOURS,
-        "courts >= 2": len(courts) >= MIN_COURTS,
-        "day_and_evening_present": SESSIONS_REQUIRED.issubset(set(sessions)),
+        CHECK_GAMES: MIN_GAMES <= len(games) <= TARGET_GAMES,
+        CHECK_HOURS: total_hours >= MIN_TOTAL_HOURS,
+        CHECK_COURTS: len(courts) >= MIN_COURTS,
+        CHECK_SESSIONS: SESSIONS_REQUIRED.issubset(set(sessions)),
     }
 
     return CoverageReport(
@@ -139,4 +161,5 @@ def build_report(root: Path) -> CoverageReport:
         checks=checks,
         notes=notes,
         games=games,
+        unreadable=unreadable,
     )
