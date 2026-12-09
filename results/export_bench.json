@@ -1,0 +1,51 @@
+[
+  {
+    "backend": "pytorch",
+    "input_size": "640x640",
+    "status": "ok",
+    "mean_fps": 107.15364023846668,
+    "mean_latency_ms": 9.33239410042006,
+    "p50_ms": 7.840673497412354,
+    "p95_ms": 15.666232607327398
+  },
+  {
+    "backend": "pytorch",
+    "input_size": "1920x1088",
+    "status": "ok",
+    "mean_fps": 30.646186855681453,
+    "mean_latency_ms": 32.630486941464675,
+    "p50_ms": 30.989486498583574,
+    "p95_ms": 41.194358051143354
+  },
+  {
+    "backend": "onnxruntime[CUDAExecutionProvider]",
+    "input_size": "640x640",
+    "status": "ok",
+    "mean_fps": 118.74810510468541,
+    "mean_latency_ms": 8.421187008570996,
+    "p50_ms": 7.954692999192048,
+    "p95_ms": 11.339035298442468,
+    "actual_providers": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  {
+    "backend": "onnxruntime[CUDAExecutionProvider]",
+    "input_size": "1920x1088",
+    "status": "failed",
+    "error": "InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: images for the following indices\n index: 2 Got: 1088 Expected: 640\n index: 3 Got: 1920 Expected: 640\n Please fix either the inputs/outputs or the model.\nTraceback (most recent call last):\n  File \"/run/media/jordan/WOC/code/streetball/scripts/benchmark_export.py\", line 147, in bench_onnxruntime\n    sess.run(None, {input_name: blob})\n  File \"/run/media/jordan/WOC/code/streetball/.venv/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 266, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: images for the following indices\n index: 2 Got: 1088 Expected: 640\n index: 3 Got: 1920 Expected: 640\n Please fix either the inputs/outputs or the model.\n"
+  },
+  {
+    "backend": "tensorrt",
+    "input_size": "640x640",
+    "status": "failed",
+    "error": "No .engine file was produced (TensorRT build failed on this Pascal/sm_61 GPU). See tensorrt_build_log for the verbatim error."
+  },
+  {
+    "backend": "tensorrt",
+    "input_size": "1920x1088",
+    "status": "failed",
+    "error": "No .engine file was produced (TensorRT build failed on this Pascal/sm_61 GPU). See tensorrt_build_log for the verbatim error."
+  }
+]

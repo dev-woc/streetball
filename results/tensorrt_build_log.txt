@@ -1,0 +1,117 @@
+WARNING ⚠️ 'half' is deprecated and will be removed in the future. Use 'quantize' instead.
+Ultralytics 8.4.216 🚀 Python-3.12.16 torch-2.14.1+cu126 CUDA:0 (NVIDIA GeForce GTX 1060 6GB, 6064MiB)
+YOLO11n summary (fused): 101 layers, 2,597,537 parameters, 0 gradients, 6.4 GFLOPs
+
+[34m[1mPyTorch:[0m starting from 'runs/train/ebard_yolo11n_640/weights/best.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 7, 8400) (5.2 MB)
+
+[34m[1mONNX:[0m starting export with onnx 1.23.2 opset 18...
+[34m[1mONNX:[0m slimming with onnxslim 0.1.99...
+[34m[1mONNX:[0m export success ✅ 2.9s, saved as 'runs/train/ebard_yolo11n_640/weights/best.onnx' (10.2 MB)
+
+[34m[1mTensorRT:[0m starting export with TensorRT 11.5.0.63...
+[12/09/2026-03:23:43] [TRT] [I] [MemUsageChange] Init CUDA: CPU +0, GPU +0, now: CPU 514, GPU 3559 (MiB)
+[31m[1mrequirements:[0m Ultralytics requirement ['nvidia-modelopt[onnx]>=0.44'] not found, attempting AutoUpdate...
+Resolved 66 packages in 1.45s
+   Building cppimport==26.4.17
+Downloading pydantic-core (2.2MiB)
+Downloading cupy-cuda13x (66.2MiB)
+Downloading pulp (15.6MiB)
+Downloading lief (3.5MiB)
+Downloading nvidia-modelopt (2.5MiB)
+Downloading scipy (33.7MiB)
+Downloading onnx (16.8MiB)
+Downloading onnxruntime-gpu (235.3MiB)
+      Built cppimport==26.4.17
+ Downloaded pydantic-core
+ Downloaded nvidia-modelopt
+ Downloaded lief
+ Downloaded pulp
+ Downloaded onnx
+ Downloaded scipy
+ Downloaded cupy-cuda13x
+ Downloaded onnxruntime-gpu
+Prepared 28 packages in 10.53s
+Uninstalled 2 packages in 425ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 28 packages in 9.68s
+ + annotated-types==0.8.0
+ + cppimport==26.4.17
+ + cupy-cuda13x==14.2.0
+ + lief==1.0.0
+ + mako==1.4.3
+ + markdown-it-py==4.3.0
+ + mdurl==0.1.2
+ + ninja==1.13.2
+ + nvidia-modelopt==0.48.0
+ + omegaconf==2.4.0
+ - onnx==1.23.2
+ + onnx==1.21.0
+ + onnx-graphsurgeon==0.6.1
+ + onnx-ir==1.2.0
+ + onnxconverter-common==1.16.0
+ - onnxruntime-gpu==1.26.0
+ + onnxruntime-gpu==1.30.0
+ + onnxscript==0.7.2
+ + polygraphy==0.53.6
+ + pulp==3.3.2
+ + pybind11==3.1.0
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pyyaml==6.0.4
+ + regex==2026.12.8
+ + rich==15.0.0
+ + safetensors==0.8.0
+ + scipy==1.18.1
+ + tqdm==4.70.1
+ + typing-inspection==0.4.5
+
+[31m[1mrequirements:[0m AutoUpdate success ✅ 23.1s
+WARNING ⚠️ [31m[1mrequirements:[0m [1mRestart runtime or rerun command for updates to take effect[0m
+
+[34m[1mTensorRT:[0m converting ONNX to FP16 mixed precision with ModelOpt AutoCast...
+2026-12-09 03:24:08,573 - [modelopt][onnx] - WARNING - Shared constants were detected and duplicated accordingly.
+2026-12-09 03:24:08,648 - [modelopt][onnx] - INFO - Successfully enabled 1 EPs for ORT: ['CPUExecutionProvider']
+2026-12-09 03:24:09,704 - [modelopt][onnx] - INFO - Running ONNX Runtime to obtain reference outputs (this may take a while)...
+2026-12-09 03:24:09,993 - [modelopt][onnx] - WARNING - Did not find  in value info map! Assuming not castable
+2026-12-09 03:24:10,772 - [modelopt][onnx] - INFO - Converted 320/320 nodes (100.00%) to fp16
+[12/09/2026-03:24:10] [TRT] [I] ----------------------------------------------------------------
+[12/09/2026-03:24:10] [TRT] [I] Input filename:   runs/train/ebard_yolo11n_640/weights/best.fp16.onnx
+[12/09/2026-03:24:10] [TRT] [I] ONNX IR version:  0.0.8
+[12/09/2026-03:24:10] [TRT] [I] Opset version:    18
+[12/09/2026-03:24:10] [TRT] [I] Producer name:    pytorch
+[12/09/2026-03:24:10] [TRT] [I] Producer version: 2.14.1
+[12/09/2026-03:24:10] [TRT] [I] Domain:           
+[12/09/2026-03:24:10] [TRT] [I] Model version:    0
+[12/09/2026-03:24:10] [TRT] [I] Doc string:       
+[12/09/2026-03:24:10] [TRT] [I] ----------------------------------------------------------------
+[34m[1mTensorRT:[0m input "images" with shape(1, 3, 640, 640) DataType.FLOAT
+[34m[1mTensorRT:[0m output "output0" with shape(1, 7, 8400) DataType.FLOAT
+[34m[1mTensorRT:[0m building FP16 engine as runs/train/ebard_yolo11n_640/weights/best.engine
+[12/09/2026-03:24:11] [TRT] [E] [caskUtils.cpp::smVersionToString::1077] Error Code 2: Internal Error (Assertion SmVersion{0x0705} <= smVersion && smVersion <= SmVersion{0x0F09} failed.  In smVersionToString at /_src/runtime/gpu/cask/caskUtils.cpp:1077)
+ERROR ❌ [34m[1mTensorRT:[0m export failure 31.3s: TensorRT engine build failed, check logs for errors
+Export to TensorRT in the cloud with Ultralytics Platform: https://platform.ultralytics.com
+Traceback (most recent call last):
+  File "/run/media/jordan/WOC/code/streetball/.venv/bin/yolo", line 10, in <module>
+    sys.exit(entrypoint())
+             ^^^^^^^^^^^^
+  File "/run/media/jordan/WOC/code/streetball/.venv/lib/python3.12/site-packages/ultralytics/cfg/__init__.py", line 1198, in entrypoint
+    getattr(model, mode)(**overrides)  # default args from model
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/media/jordan/WOC/code/streetball/.venv/lib/python3.12/site-packages/ultralytics/engine/model.py", line 799, in export
+    return Exporter(overrides=args, _callbacks=self.callbacks)(model=self.model)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/media/jordan/WOC/code/streetball/.venv/lib/python3.12/site-packages/ultralytics/engine/exporter.py", line 1108, in __call__
+    f = getattr(self, f"export_{fmt}")()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/media/jordan/WOC/code/streetball/.venv/lib/python3.12/site-packages/ultralytics/engine/exporter.py", line 574, in outer_func
+    f = inner_func(*args, **kwargs)  # exported file/dir or tuple of (file/dir, *)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/media/jordan/WOC/code/streetball/.venv/lib/python3.12/site-packages/ultralytics/engine/exporter.py", line 1531, in export_engine
+    onnx2engine(
+  File "/run/media/jordan/WOC/code/streetball/.venv/lib/python3.12/site-packages/ultralytics/utils/export/engine.py", line 490, in onnx2engine
+    raise RuntimeError("TensorRT engine build failed, check logs for errors")
+RuntimeError: TensorRT engine build failed, check logs for errors
+--- remediation attempt 2: tensorrt==8.6.1 ---
+No cp312 wheel available for tensorrt-bindings==8.6.1 on pypi.nvidia.com (only cp36-cp311). Venv uses Python 3.12.16, so this remediation path is unavailable without rebuilding the venv on an older Python.

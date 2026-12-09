@@ -21,16 +21,72 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 
 ## Results
 
-| Metric | Pretrained | Fine-tuned | Target |
-|---|---|---|---|
-| Player mAP@0.5 (held-out game) | – | – | ≥ 0.85, +10 pts |
-| Ball recall | – | – | ≥ 0.75 |
-| Tracking IDF1 | – | – | ≥ 0.70 |
-| ID switches / min | – | – | ≤ 1 |
-| Shot attempt accuracy | – | – | ≥ 90% |
-| Make/miss accuracy | – | – | ≥ 85% |
-| Rebound attribution | – | – | ≥ 75% |
-| Throughput (1080p, end to end) | – | – | TBD on GTX 1060 |
+> **Note on what "held-out game" means right now:** M1 (film) hasn't happened —
+> there is no pickup footage yet (see below), so these rows are measured on
+> E-BARD's own held-out NBA-broadcast val split (180 frames, frame-level split
+> per `results/BASELINE.md`), not our own footage as the PRD specifies for a
+> clean number. Treat the mAP/recall figures as a detector sanity-check, not
+> the PRD's target metric, until real footage exists.
+
+| Metric | Pretrained (COCO, YOLO11n@640) | Fine-tuned (YOLO11n@640 on E-BARD) | Target | Source |
+|---|---|---|---|---|
+| Player mAP@0.5 | 0.757 | 0.959 | ≥ 0.85, +10 pts | `results/ebard_val/coco_yolo11n_640.json`, `ft_yolo11n_640.json` |
+| Ball recall | 0.020 | 0.567 | ≥ 0.75 | same files |
+| Overall mAP@0.5 (player+ball+hoop) | 0.257 | 0.850 | — | same files |
+| Tracking IDF1 | – | – | ≥ 0.70 | **blocked — no tracker exists** (no ByteTrack/DeepSORT code in `src/streetball/`; see Pipeline status) |
+| ID switches / min | – | – | ≤ 1 | blocked, same reason |
+| Shot attempt accuracy | – | – | ≥ 90% | **blocked — no event engine exists** in `src/streetball/` |
+| Make/miss accuracy | – | – | ≥ 85% | blocked, same reason |
+| Rebound attribution | – | – | ≥ 75% | blocked, same reason |
+| Throughput, detector only, PyTorch FP32 @640 | 107.2 fps (9.33ms) | — | — | `results/export_bench.json` |
+| Throughput, detector only, PyTorch FP32 @1920×1088 | 30.6 fps (32.6ms) | — | — | `results/export_bench.json` |
+| Throughput, detector only, ONNX Runtime (CUDA EP) @640 | 118.7 fps (8.42ms) | — | — | `results/export_bench.json` |
+| Throughput, detector only, TensorRT FP16 | **not available — see blocker below** | — | TBD on GTX 1060 | `results/tensorrt_build_log.txt` |
+| Throughput, full pipeline @1080p, end to end | – | – | ≥ 30 fps (MVP target) | **blocked — tracking/event/output stages don't exist yet; only the detector has been measured** |
+
+### TensorRT FP16 on this GPU: confirmed blocker, not a workaround
+
+TensorRT (pip `tensorrt==11.5.0.63`, the newest wheel for Python 3.12) refuses
+to build an engine for this GTX 1060 (Pascal, sm_61, compute capability 6.1):
+
+```
+[TRT] [E] [caskUtils.cpp::smVersionToString::1077] Error Code 2: Internal Error
+(Assertion SmVersion{0x0705} <= smVersion && smVersion <= SmVersion{0x0F09} failed.
+In smVersionToString at /_src/runtime/gpu/cask/caskUtils.cpp:1077)
+RuntimeError: TensorRT engine build failed, check logs for errors
+```
+
+`0x0705` is sm_61 (Pascal); TensorRT 11.5's cask builder only accepts
+`0x0705 <= sm <= 0x0F09`, i.e. this read as an off-by-range check but in
+practice **TensorRT 11.5 has dropped Pascal support outright**. The obvious
+fallback, `tensorrt==8.6.1` (last version with documented Pascal support),
+has no `cp312` wheel on the NVIDIA pip index — only `cp36`–`cp311`. Building
+from source or downgrading the whole venv to Python 3.11 to chase a 5-year-old
+TensorRT release isn't worth it for a 1060 that will be retired before this
+project ships. **Conclusion: TensorRT FP16 deployment is off the table on
+this dev GPU; the real options for M6 are PyTorch or ONNX Runtime (CUDA EP),
+which already beats PyTorch slightly at 640×640 — 118.7 vs 107.2 fps.** Full
+log: `results/tensorrt_build_log.txt`.
+
+### Detector-only annotated demo
+
+`results/demo/annotated.mp4` / `.gif` run the fine-tuned detector
+(boxes + class + confidence only — **no tracking IDs, no event labels**,
+since those stages don't exist in the repo) over a synthetic stand-in clip
+stitched from 7 E-BARD held-out frames (no pickup footage exists yet). This
+is a detector preview, not FR-13's annotated-video spec, which needs
+tracking + the event engine first.
+
+### What M6 needs before it can be real
+
+Full M6 (deploy + demo, ≥30fps 1080p end to end, FR-13 annotated video with
+IDs and event labels) depends on PRD milestones **M1 (film — not started),
+M2 (tracking — not implemented), M3 (event engine — not implemented), and M4
+(output — not implemented)**. None of those exist in `src/streetball/` yet
+(only `baseline.py`/`classes.py`/`train.py` — detection code). What's real
+today is the ONNX export (`weights/export/best.onnx`), the TensorRT blocker
+finding above, and the detector-only benchmark/demo. The rest of this row
+can't be honestly filled until M1–M4 land.
 
 ## Setup
 
