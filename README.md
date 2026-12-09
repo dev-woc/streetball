@@ -5,7 +5,12 @@ Phone video of a pickup basketball game in, per-player box score and shot chart 
 Detection (fine-tuned YOLO) → tracking (ByteTrack/DeepSORT + ball Kalman filter) → team split →
 event engine (shots, makes, rebounds, possessions) → box score, shot chart, annotated video.
 
-> Status: **M0 (setup)**. Numbers below get filled in by the eval harness, never by hand.
+> Status: **M0 (setup) — verified**. `uv sync`, `uv run streetball doctor`
+> (`cuda_available: true` on the GTX 1060), and `uv run pytest` (15/15) all
+> pass, and `docker build` + `docker run --rm --gpus all streetball` prove
+> `torch.cuda.is_available()` inside the container via the NVIDIA Container
+> Toolkit. Raw output in [`results/M0_VERIFICATION.md`](results/M0_VERIFICATION.md).
+> Numbers below get filled in by the eval harness, never by hand.
 
 ## Results
 
