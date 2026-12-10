@@ -5,6 +5,9 @@ YOLO detector (runs/train/ebard_yolo11n_640/weights/best.pt) onto each
 frame of results/demo/source_clip.mp4. No tracking IDs, no event labels --
 those subsystems do not exist in this repo yet.
 """
+
+import os
+
 import cv2
 from ultralytics import YOLO
 
@@ -13,7 +16,6 @@ SRC_VIDEO = "results/demo/source_clip.mp4"
 OUT_FRAMES_DIR = "results/demo/annotated_frames"
 FPS = 15
 
-import os
 os.makedirs(OUT_FRAMES_DIR, exist_ok=True)
 for f in os.listdir(OUT_FRAMES_DIR):
     os.remove(os.path.join(OUT_FRAMES_DIR, f))
@@ -44,8 +46,9 @@ while True:
         label = f"{cls_name} {conf:.2f}"
         (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
         cv2.rectangle(frame, (x1, max(0, y1 - th - 8)), (x1 + tw + 4, y1), color, -1)
-        cv2.putText(frame, label, (x1 + 2, y1 - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
-                    (0, 0, 0), 2, cv2.LINE_AA)
+        cv2.putText(
+            frame, label, (x1 + 2, y1 - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2, cv2.LINE_AA
+        )
     out_path = os.path.join(OUT_FRAMES_DIR, f"frame_{idx:04d}.jpg")
     cv2.imwrite(out_path, frame)
 
