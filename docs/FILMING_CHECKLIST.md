@@ -47,13 +47,19 @@ in `data/raw/`, it never fabricates numbers.
    fps (~30 or ~60) with a real probe of the file — it will reject and tell
    you why if a clip doesn't qualify (e.g. your phone auto-dropped to 24fps
    in low light).
+
+   Phones reuse file names (`IMG_0001.MOV`) across days. If a clip with the
+   same name but different content is already in `data/raw/`, ingest rejects
+   it instead of overwriting the earlier game — rename it (e.g.
+   `2026-12-12_court_b_IMG_0001.MOV`) and re-run. Re-ingesting the identical
+   file is a harmless no-op.
 3. Fill in the sidecar it writes next to each accepted file,
    `data/raw/<name>.ext.meta.json`:
    ```json
    {
      "game_id": "2026-12-09_court_a_evening",
      "court": "court_a",
-     "session": "day",
+     "session": "evening",
      "fixed_camera": true,
      "camera_position": "baseline",
      "notes": ""
@@ -69,6 +75,8 @@ in `data/raw/`, it never fabricates numbers.
    It reports total games, total hours, distinct courts, day/evening mix,
    and which clips are still missing sidecar metadata, against the targets
    above. Exit code is non-zero until every target is met.
+   Files under `data/raw/` that OpenCV can't open (truncated copy, corrupt
+   upload) are listed under `unreadable` and are never counted.
 
 ## Notes
 

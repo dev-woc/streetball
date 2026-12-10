@@ -10,6 +10,7 @@ really fixed and elevated. ``coverage.py`` reads those sidecars later.
 
 from __future__ import annotations
 
+import filecmp
 import json
 import shutil
 from dataclasses import asdict, dataclass
@@ -119,7 +120,19 @@ def ingest_file(src: Path, dest_root: Path) -> IngestResult:
 
     dest_root.mkdir(parents=True, exist_ok=True)
     dest = dest_root / src.name
-    if not dest.exists() or not dest.samefile(src):
+    if dest.exists() and not dest.samefile(src):
+        # Phones reuse names like IMG_0001.MOV across days; never clobber a game
+        # that's already been ingested. Same bytes == already ingested, fine.
+        if dest.stat().st_size != src.stat().st_size or not filecmp.cmp(src, dest, shallow=False):
+            return IngestResult(
+                str(src),
+                False,
+                [f"{dest} already exists with different content — rename the clip first"],
+                meta,
+                None,
+                None,
+            )
+    elif not dest.exists():
         shutil.copy2(src, dest)
 
     sidecar = _sidecar_path(dest)
