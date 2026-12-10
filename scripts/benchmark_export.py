@@ -10,11 +10,15 @@ Only backends that actually produce successful inference are reported with
 real numbers; failing backends are recorded with status='failed' and the
 verbatim error -- numbers are never fabricated/estimated.
 """
+
 import glob
 import json
 import os
 import time
 import traceback
+
+import cv2
+import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -32,10 +36,10 @@ if os.path.isdir(_nvidia_lib_root):
         for sub in os.listdir(_nvidia_lib_root)
         if os.path.isdir(os.path.join(_nvidia_lib_root, sub, "lib"))
     ]
-    os.environ["LD_LIBRARY_PATH"] = ":".join(_extra_lib_dirs + [os.environ.get("LD_LIBRARY_PATH", "")])
+    os.environ["LD_LIBRARY_PATH"] = ":".join(
+        _extra_lib_dirs + [os.environ.get("LD_LIBRARY_PATH", "")]
+    )
 
-import cv2
-import numpy as np
 PT_WEIGHTS = os.path.join(REPO, "runs/train/ebard_yolo11n_640/weights/best.pt")
 ONNX_WEIGHTS = os.path.join(REPO, "weights/export/best.onnx")
 VAL_IMAGES_DIR = os.path.join(REPO, "data/external/ebard/yolo/val/images")
@@ -92,7 +96,7 @@ def bench_pytorch(frame):
 
     model = YOLO(PT_WEIGHTS)
     results = []
-    for (w, h) in INPUT_SIZES:
+    for w, h in INPUT_SIZES:
         entry = {"backend": "pytorch", "input_size": f"{w}x{h}"}
         try:
             lb = letterbox(frame, (w, h))
@@ -114,7 +118,10 @@ def bench_pytorch(frame):
                 p95_ms=p95,
             )
         except Exception as e:
-            entry.update(status="failed", error=f"{type(e).__name__}: {e}\n{traceback.format_exc()}")
+            entry.update(
+                status="failed",
+                error=f"{type(e).__name__}: {e}\n{traceback.format_exc()}",
+            )
         results.append(entry)
     return results
 
@@ -131,7 +138,7 @@ def bench_onnxruntime(frame):
         providers = ["CPUExecutionProvider"]
         provider_note = "CPUExecutionProvider (CUDA EP unavailable)"
 
-    for (w, h) in INPUT_SIZES:
+    for w, h in INPUT_SIZES:
         backend_name = f"onnxruntime[{provider_note}]"
         entry = {"backend": backend_name, "input_size": f"{w}x{h}"}
         try:
@@ -161,7 +168,10 @@ def bench_onnxruntime(frame):
                 actual_providers=sess.get_providers(),
             )
         except Exception as e:
-            entry.update(status="failed", error=f"{type(e).__name__}: {e}\n{traceback.format_exc()}")
+            entry.update(
+                status="failed",
+                error=f"{type(e).__name__}: {e}\n{traceback.format_exc()}",
+            )
         results.append(entry)
     return results
 
@@ -176,7 +186,10 @@ def bench_tensorrt(frame):
                 "backend": "tensorrt",
                 "input_size": f"{w}x{h}",
                 "status": "failed",
-                "error": "No .engine file was produced (TensorRT build failed on this Pascal/sm_61 GPU). See tensorrt_build_log for the verbatim error.",
+                "error": (
+                    "No .engine file was produced (TensorRT build failed on this "
+                    "Pascal/sm_61 GPU). See tensorrt_build_log for the verbatim error."
+                ),
             }
             for (w, h) in INPUT_SIZES
         ]
@@ -195,7 +208,7 @@ def bench_tensorrt(frame):
     from ultralytics import YOLO
 
     model = YOLO(engine_path)
-    for (w, h) in INPUT_SIZES:
+    for w, h in INPUT_SIZES:
         entry = {"backend": "tensorrt", "input_size": f"{w}x{h}"}
         try:
             lb = letterbox(frame, (w, h))
@@ -216,7 +229,10 @@ def bench_tensorrt(frame):
                 p95_ms=p95,
             )
         except Exception as e:
-            entry.update(status="failed", error=f"{type(e).__name__}: {e}\n{traceback.format_exc()}")
+            entry.update(
+                status="failed",
+                error=f"{type(e).__name__}: {e}\n{traceback.format_exc()}",
+            )
         results.append(entry)
     return results
 
