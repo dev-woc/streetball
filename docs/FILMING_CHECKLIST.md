@@ -84,3 +84,9 @@ in `data/raw/`, it never fabricates numbers.
   committed. Only consented demo clips go in `demo/` and get published.
 - Nothing here estimates footage coverage; every number `coverage` prints
   came from probing an actual file that exists on disk right now.
+
+## Supplementary public data (WAY-87)
+
+TrackID3x3 Outdoor (CC BY 4.0) is a stopgap that lives in `data/supplementary/`. It is not
+counted by `streetball coverage` and does not replace the filming. See
+[`supplementary/README.md`](../supplementary/README.md).

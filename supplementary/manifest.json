@@ -1,0 +1,126 @@
+[
+  {
+    "id": "trackid3x3",
+    "name": "TrackID3x3",
+    "urls": [
+      "https://github.com/open-starlab/TrackID3x3",
+      "https://arxiv.org/abs/2503.18282",
+      "https://arxiv.org/html/2503.18282",
+      "https://doi.org/10.1145/3728423.3759400",
+      "https://drive.google.com/drive/folders/1aWqMwQKr5xKMjqms7-raYluSlxPsGvwX"
+    ],
+    "license": "CC BY 4.0 (dataset, unless otherwise stated); code Apache 2.0; bundled jersey-number-pipeline CC BY-NC 3.0",
+    "license_url_or_source": "https://github.com/open-starlab/TrackID3x3",
+    "retrieved": "2026-12-10",
+    "content": "3x3 basketball, amateur university players. Outdoor: 12 games of 5 minutes each (FIBA 3x3 rules), one fixed iPhone 13, 3840x2160, 143,276 frames, 859,656 boxes, 3,600 frames with pose labels, 96 segments for the Track-ID task. Indoor: 42 clips, Sony HDR-CX680, 1280x720, 7,531 frames. Drone: 6 games, DJI Air 2S, 3840x2160, 127,119 frames. Boxes for the 6 on-court players in every frame, 10 pose keypoints on some frames. Notes: fps is not reported in the paper (about 30 fps for Outdoor is an unverified estimate from frames / duration); the paper also says 3820x2160 in section 5.2; the annotation file format is not documented.",
+    "status": "usable",
+    "reason": "Best fit: outdoor, amateur, fixed phone camera, CC BY 4.0. Indoor is below 1080p and Drone is not a fixed camera, so neither passes ingest. Supplementary train/dev only, never the held-out test set.",
+    "local_path": "data/supplementary/trackid3x3/",
+    "counts_toward_m1": false,
+    "collection_method": "Fourteen male university players in four teams; Outdoor filmed on an iPhone 13 from a fixed position on a university outdoor court."
+  },
+  {
+    "id": "apidis",
+    "name": "APIDIS",
+    "urls": [
+      "https://ispgroup.gitlab.io/code/apidis/",
+      "https://www.kaggle.com/datasets/gabrielvanzandycke/apidis-videos-part-1",
+      "https://www.kaggle.com/datasets/gabrielvanzandycke/apidis-videos-part-2",
+      "https://www.kaggle.com/datasets/gabrielvanzandycke/apidis-metadata"
+    ],
+    "license": "Non-commercial research in video signal processing only, must credit APIDIS; Kaggle copies CC BY-NC-SA 3.0 IGO",
+    "license_url_or_source": "https://ispgroup.gitlab.io/code/apidis/",
+    "retrieved": "2026-12-10",
+    "content": "One professional game, about 2 hours, 7 calibrated fixed cameras. Raw: about 22 fps at 1600x1200. Synced version: 25 fps at 800x600. Events labelled by hand for the whole game; ball and player positions for 1 minute.",
+    "status": "reference-only",
+    "reason": "Fixed-camera reference only. Pro game, non-commercial, fps below the ingest floor.",
+    "local_path": "data/supplementary/apidis/",
+    "counts_toward_m1": false,
+    "collection_method": "Seven calibrated fixed cameras at a professional game (APIDIS project)."
+  },
+  {
+    "id": "sportsmot",
+    "name": "SportsMOT",
+    "urls": [
+      "https://huggingface.co/datasets/MCG-NJU/SportsMOT",
+      "https://arxiv.org/html/2304.05170v1",
+      "https://github.com/halfwinddev/manasaview-benchmark-datasets/blob/master/LICENSE-NOTES.md"
+    ],
+    "license": "CC BY-NC 4.0",
+    "license_url_or_source": "https://huggingface.co/datasets/MCG-NJU/SportsMOT",
+    "retrieved": "2026-12-10",
+    "content": "Basketball subset of 67,635 frames, 720p, 25 fps, broadcast footage (NCAA, Olympic, pro). Only 30 of the 80 basketball clips ship with ground truth. Reported (not checked against the official repo): no redistribution without written permission.",
+    "status": "reference-only",
+    "reason": "Tracking reference only, not to be redistributed.",
+    "local_path": "data/supplementary/sportsmot/",
+    "counts_toward_m1": false,
+    "collection_method": "Broadcast footage (NCAA, Olympic, pro)."
+  },
+  {
+    "id": "deepsportradar",
+    "name": "DeepSportradar",
+    "urls": [
+      "https://github.com/DeepSportRadar",
+      "https://ispgroup.gitlab.io/code/deepsport/",
+      "https://datasetninja.com/deep-sport-radar"
+    ],
+    "license": "Non-commercial; sources disagree between CC BY-NC-ND 4.0 (arXiv 2208.08190) and CC BY-NC-SA 4.0 (datasetninja); not resolved",
+    "license_url_or_source": "https://ispgroup.gitlab.io/code/deepsport/",
+    "retrieved": "2026-12-10",
+    "content": "Pro basketball frames with instance segmentation, from SynergySports/Sportradar.",
+    "status": "rejected",
+    "reason": "Not usable for this project (non-commercial, license unresolved).",
+    "local_path": null,
+    "counts_toward_m1": false,
+    "collection_method": "Professional game footage from SynergySports/Sportradar."
+  },
+  {
+    "id": "nba-sportvu",
+    "name": "NBA SportVU logs",
+    "urls": [
+      "https://github.com/linouk23/NBA-Player-Movements"
+    ],
+    "license": "No license found; underlying data belongs to the NBA",
+    "license_url_or_source": "https://github.com/linouk23/NBA-Player-Movements",
+    "retrieved": "2026-12-10",
+    "content": "Raw tracking logs from the 2015-16 NBA season.",
+    "status": "rejected",
+    "reason": "Rejected: no license; data belongs to the NBA.",
+    "local_path": null,
+    "counts_toward_m1": false,
+    "collection_method": "NBA optical tracking system."
+  },
+  {
+    "id": "roboflow-basketball-outdoor",
+    "name": "Roboflow Universe 'basket ball outdoor'",
+    "urls": [
+      "https://universe.roboflow.com/basket-ball-outdoor-auto-label-dataset-1/a-man-takes-a-jump-shot-while-playing-one-on-one-basketball-hoops-on-a-beach-court-vide"
+    ],
+    "license": "Tagged CC BY 4.0, but rights to the source YouTube footage are unclear",
+    "license_url_or_source": "https://universe.roboflow.com/basket-ball-outdoor-auto-label-dataset-1/a-man-takes-a-jump-shot-while-playing-one-on-one-basketball-hoops-on-a-beach-court-vide",
+    "retrieved": "2026-12-10",
+    "content": "Frames from YouTube videos; 269 images with only 4 annotations.",
+    "status": "rejected",
+    "reason": "Rejected: rights unclear, almost no labels.",
+    "local_path": null,
+    "counts_toward_m1": false,
+    "collection_method": "Frames taken from YouTube videos."
+  },
+  {
+    "id": "wikimedia-commons",
+    "name": "Wikimedia Commons streetball / basketball videos",
+    "urls": [
+      "https://commons.wikimedia.org/wiki/Category:Streetball",
+      "https://commons.wikimedia.org/wiki/Category:Videos_of_basketball"
+    ],
+    "license": "Various CC licenses",
+    "license_url_or_source": "https://commons.wikimedia.org/wiki/Category:Streetball",
+    "retrieved": "2026-12-10",
+    "content": "The Streetball category has no videos (5 JPGs only). The basketball videos category has no clips labelled as pickup.",
+    "status": "rejected",
+    "reason": "Nothing usable.",
+    "local_path": null,
+    "counts_toward_m1": false,
+    "collection_method": "Various contributors."
+  }
+]

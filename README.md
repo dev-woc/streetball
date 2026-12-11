@@ -18,6 +18,8 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 > games, 2+ hours, 2+ courts, day+evening, fixed elevated camera, 60fps where
 > the phone allows) and run `uv run streetball coverage` any time to check
 > real progress against it.
+>
+> Public data found while filming is pending: [`supplementary/README.md`](supplementary/README.md) — a supplement, not a replacement for M1 footage.
 
 ## Results
 
