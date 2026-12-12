@@ -35,6 +35,7 @@ def test_track_and_eval(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert res["IDF1"] == 1.0
     assert res["label"] == "UNLABELLED - not a reported result"
     assert res["IDSW_per_min"] is None
+    assert "HOTA" in res and res["IDSW"] == 0
 
 
 def test_ball_single_id(tmp_path: Path) -> None:
@@ -46,6 +47,12 @@ def test_ball_single_id(tmp_path: Path) -> None:
     assert cli.main([*argv, "--ball-dets", str(bd), "--ball-out", str(bo)]) == 0
     rows = read_mot(bo)
     assert rows and len({r.track_id for r in rows}) == 1
+
+
+def test_lone_ball_out_is_error() -> None:
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["track", "--dets", "a", "--out", "b", "--ball-out", "c"])
+    assert exc.value.code == 2
 
 
 def test_lone_ball_dets_is_error() -> None:

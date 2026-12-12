@@ -145,12 +145,12 @@ def main(argv: list[str] | None = None) -> int:
             frame_rate=args.frame_rate,
         )
         frames = dets_from_mot_rows(read_mot(args.dets))
-        rows, fps = run_tracker(ByteTracker(cfg), frames)
-        write_mot(args.out, rows)
+        track_rows, track_fps = run_tracker(ByteTracker(cfg), frames)
+        write_mot(args.out, track_rows)
         summary: dict[str, object] = {
             "frames": len(frames),
-            "n_tracks": len({r.track_id for r in rows}),
-            "fps": fps,
+            "n_tracks": len({r.track_id for r in track_rows}),
+            "fps": track_fps,
             "out": str(args.out),
         }
         if args.ball_dets is not None:
