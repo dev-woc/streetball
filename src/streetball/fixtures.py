@@ -27,7 +27,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from streetball.mot import FrameDets, MotRow, read_mot
+from streetball.mot import FrameDets, MotRow, read_mot, sanitize_mot
 from streetball.track_metrics import hota, id_switches, idf1
 from streetball.tracking import Tracker, dets_from_gt, run_tracker
 
@@ -74,13 +74,18 @@ def load_trackid3x3(root: Path) -> list[FixtureSeq]:
 
     The GT files carry a confidence-like seventh column whose values are not a
     0/1 consider flag (0.99 and 0.10 both occur), so every row is kept as-is.
+
+    Sanitized because upstream TrackID3x3 GT contains duplicate (frame, id) rows
+    and negative-size boxes; see `mot.sanitize_mot` for why those break the
+    identity metrics. ``dets`` is derived from the sanitized rows, so the tracker
+    never sees a degenerate box.
     """
     mot_dir = root / "trackid3x3" / "Outdoor" / "MOT"
     if not mot_dir.is_dir():
         return []
     seqs: list[FixtureSeq] = []
     for path in sorted(mot_dir.glob("IMG_*.txt")):
-        gt = read_mot(path)
+        gt = sanitize_mot(read_mot(path))
         seqs.append(
             FixtureSeq(
                 dataset="trackid3x3",
@@ -118,6 +123,10 @@ def load_sportsmot(root: Path) -> list[FixtureSeq]:
     ``gt/gt.txt`` are skipped rather than returned with an empty gt. When the
     repo's ``splits_txt/basketball.txt`` is present, only the sequences it lists
     are kept — that file is what marks the basketball subset.
+
+    Rows are sanitized after the distractor filter, on the same grounds as
+    TrackID3x3 (see `load_trackid3x3`): a duplicate (frame, id) row or a
+    negative-size box would otherwise corrupt IDF1/HOTA.
     """
     split_root = root / "sportsmot"
     if not split_root.is_dir():
@@ -140,7 +149,7 @@ def load_sportsmot(root: Path) -> list[FixtureSeq]:
             continue
 
         # MOT17 gt column 7 is the "consider" flag; 0 rows are distractors.
-        gt = [r for r in read_mot(gt_path) if r.conf != 0]
+        gt = sanitize_mot([r for r in read_mot(gt_path) if r.conf != 0])
         frame_rate = section.getfloat("frameRate", fallback=None)
         width = section.getint("imWidth", fallback=None)
         height = section.getint("imHeight", fallback=None)

@@ -88,6 +88,32 @@ def test_load_trackid3x3_ignores_other_files(tmp_path: Path) -> None:
     assert [s.name for s in load_trackid3x3(tmp_path)] == ["IMG_0104"]
 
 
+def test_load_trackid3x3_sanitizes_duplicate_and_negative_size_rows(tmp_path: Path) -> None:
+    """Upstream TrackID3x3 GT ships duplicate (frame, id) rows and negative-size boxes.
+
+    Unsanitized, those make ``idf1(gt, gt)`` exceed 1.0. The loader must hand back
+    rows that are already safe to score, and dets derived from the same rows.
+    """
+    _write(
+        tmp_path / "trackid3x3" / "Outdoor" / "MOT" / "IMG_0001.txt",
+        "1,1,10,10,30,40,1.00,-1,-1\n"  # kept
+        "1,1,12,12,31,41,0.99,-1,-1\n"  # dropped: duplicate (1, 1)
+        "1,2,10,10,-30,40,1.00,-1,-1\n"  # dropped: negative width
+        "2,1,11,11,30,40,1.00,-1,-1\n"  # kept
+        "2,3,10,10,30,0,1.00,-1,-1\n"  # dropped: zero height
+        "3,1,12,12,30,40,1.00,-1,-1\n",  # kept
+    )
+    seq = load_trackid3x3(tmp_path)[0]
+    assert seq.gt is not None
+    assert [(r.frame, r.track_id) for r in seq.gt] == [(1, 1), (2, 1), (3, 1)]
+    # The first of the duplicate pair wins, so the kept box is the original one.
+    assert seq.gt[0].w == 30.0 and seq.gt[0].h == 40.0
+    assert all(r.w > 0.0 and r.h > 0.0 for r in seq.gt)
+    # dets come from the sanitized rows, so the tracker never sees a bad box.
+    assert [len(d.boxes) for d in seq.dets] == [1, 1, 1]
+    assert all(b[2] > b[0] and b[3] > b[1] for d in seq.dets for b in d.boxes)
+
+
 # --- SportsMOT ---------------------------------------------------------------
 
 _SEQINFO = (

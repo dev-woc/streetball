@@ -18,7 +18,7 @@ from collections.abc import Iterable
 import numpy as np
 
 from streetball.metrics import Box, iou
-from streetball.mot import MotRow, by_frame
+from streetball.mot import MotRow, by_frame, sanitize_mot
 
 HOTA_ALPHAS = np.arange(0.05, 0.99, 0.05)  # 19 values, per TrackEval
 EPS = float(np.finfo(float).eps)
@@ -120,7 +120,15 @@ def idf1(gt: list[MotRow], pred: list[MotRow], iou_thr: float = 0.5) -> dict[str
     matrix cell (g, p) holds how many frames that pair agreed in. Assigning ids
     then maximises the total agreement, which is what an ID switch interrupts.
     Empty gt or empty pred scores 0 rather than raising.
+
+    Both inputs are passed through `sanitize_mot` first (see its docstring), so
+    duplicate (frame, id) rows and degenerate boxes cannot inflate IDTP. IDTP is
+    additionally clamped to the sanitized row counts, which keeps IDFP/IDFN
+    non-negative and IDF1 within [0, 1] even if a future change reintroduces a
+    way for a cell to accumulate more agreements than there are detections.
     """
+    gt = sanitize_mot(gt)
+    pred = sanitize_mot(pred)
     if not gt or not pred:
         n_gt, n_pred = float(len(gt)), float(len(pred))
         return {
@@ -152,6 +160,7 @@ def idf1(gt: list[MotRow], pred: list[MotRow], iou_thr: float = 0.5) -> dict[str
 
     row, col = linear_sum_assignment(-potential)
     idtp = float(potential[row, col].sum()) if row.size else 0.0
+    idtp = min(idtp, float(len(gt)), float(len(pred)))  # belt-and-braces; see docstring
     idfn = len(gt) - idtp
     idfp = len(pred) - idtp
     return {
@@ -172,8 +181,13 @@ def hota(gt: list[MotRow], pred: list[MotRow]) -> dict[str, float]:
     how consistently that (gt id, pred id) pair matched across the whole sequence.
     The first pass fills that gt x pred agreement matrix, the second matches frame
     by frame using the resulting global alignment as the cost.
+
+    Both inputs are passed through `sanitize_mot` first (see its docstring), so
+    duplicate rows cannot push DetA's FP/FN counts negative.
     """
     zero = {"HOTA": 0.0, "DetA": 0.0, "AssA": 0.0, "LocA": 1.0}
+    gt = sanitize_mot(gt)
+    pred = sanitize_mot(pred)
     if not gt or not pred:
         return zero
 
@@ -256,7 +270,12 @@ def id_switches(gt: list[MotRow], pred: list[MotRow], iou_thr: float = 0.5) -> i
 
     Each frame is matched independently, so this counts association churn over
     time rather than the global optimum `idf1` reports.
+
+    Both inputs are passed through `sanitize_mot` first (see its docstring); a
+    duplicate row would otherwise let one frame vote twice on the same gt id.
     """
+    gt = sanitize_mot(gt)
+    pred = sanitize_mot(pred)
     gt_by_frame = by_frame(gt)
     pred_by_frame = by_frame(pred)
     last_match: dict[int, int] = {}

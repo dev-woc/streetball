@@ -6,6 +6,7 @@ implementations match their definitions (TrackEval's, see track_metrics.py).
 """
 
 import itertools
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -167,3 +168,78 @@ def test_idf1_threshold_is_respected() -> None:
     pred = [_row(f, 1, 6.0) for f in range(1, 6)]  # IoU = 40/160 = 0.25
     assert idf1(gt, pred, iou_thr=0.5)["IDF1"] == 0.0
     assert idf1(gt, pred, iou_thr=0.2)["IDF1"] == pytest.approx(1.0)
+
+
+# --- malformed upstream rows (the WAY-147 regression) -------------------------
+#
+# Real TrackID3x3 ground truth contains duplicate (frame, id) rows and boxes with
+# a negative width/height. Before sanitizing, the duplicate let one (gt id, pred
+# id) cell of `potential` collect two matches, so IDTP could exceed the number of
+# rows and IDFP/IDFN went negative -- `idf1(gt, gt)` returned 1.33, not 1.0. The
+# rows below are hand-built to reproduce that; no dataset is read.
+
+
+def _dirty_gt() -> list[MotRow]:
+    """3 ids over 5 frames, plus a duplicate row and a negative-size box."""
+    gt = [_row(f, tid, x=100.0 * tid) for f in range(1, 6) for tid in (1, 2, 3)]
+    gt.append(_row(3, 1, x=100.0, y=1.0, w=11.0, h=11.0))  # duplicate (3, 1), other box
+    gt.append(_row(4, 2, x=200.0, w=-10.0))  # negative width
+    return gt
+
+
+def test_duplicate_and_negative_size_rows_are_removed_by_sanitizing() -> None:
+    # 15 clean rows + the 2 malformed ones; sanitizing must leave exactly the 15.
+    assert len(_dirty_gt()) == 17
+    assert idf1(_dirty_gt(), _dirty_gt())["IDTP"] == pytest.approx(15.0)
+
+
+def test_idf1_oracle_is_exactly_one_on_dirty_input() -> None:
+    gt = _dirty_gt()
+    scores = idf1(gt, gt)
+    assert scores["IDF1"] == 1.0  # exact, not approx: the defect produced 1.333
+    assert scores["IDP"] == pytest.approx(1.0)
+    assert scores["IDR"] == pytest.approx(1.0)
+
+
+def test_idf1_oracle_counts_stay_in_range_on_dirty_input() -> None:
+    scores = idf1(_dirty_gt(), _dirty_gt())
+    assert 0.0 <= scores["IDP"] <= 1.0
+    assert 0.0 <= scores["IDR"] <= 1.0
+    assert scores["IDFP"] >= 0.0
+    assert scores["IDFN"] >= 0.0
+
+
+def test_hota_oracle_is_one_on_dirty_input() -> None:
+    gt = _dirty_gt()
+    assert hota(gt, gt)["HOTA"] == pytest.approx(1.0)
+
+
+def test_id_switches_is_zero_on_dirty_input() -> None:
+    gt = _dirty_gt()
+    assert id_switches(gt, gt) == 0
+
+
+def test_duplicates_in_pred_only_keep_idf1_in_range() -> None:
+    # gt is clean; pred carries the duplicate and the degenerate box. IDF1 must
+    # stay a probability even though the two sides no longer have equal length.
+    gt = [_row(f, tid, x=100.0 * tid) for f in range(1, 6) for tid in (1, 2, 3)]
+    pred = list(gt)
+    pred.append(_row(3, 1, x=100.0, y=1.0, w=11.0, h=11.0))  # duplicate (3, 1)
+    pred.append(_row(4, 2, x=200.0, w=-10.0))  # negative width
+    scores = idf1(gt, pred)
+    assert 0.0 <= scores["IDF1"] <= 1.0
+    assert scores["IDF1"] == pytest.approx(1.0)  # sanitizing leaves an exact copy of gt
+    assert scores["IDFP"] >= 0.0
+    assert scores["IDFN"] >= 0.0
+
+
+def test_duplicate_rows_do_not_inflate_idtp_when_pred_is_shorter() -> None:
+    # The original failure mode: 2 gt rows per (frame, id) against 1 pred row
+    # drove IDTP above len(pred) and IDFP negative, which pushed IDF1 to 1.333.
+    clean = [_row(f, 1, 0.0) for f in range(1, 6)]
+    doubled = clean + [replace(r, x=r.x + 0.5) for r in clean]
+    scores = idf1(doubled, clean)
+    assert scores["IDTP"] <= len(clean)
+    assert scores["IDFP"] >= 0.0
+    assert scores["IDFN"] >= 0.0
+    assert scores["IDF1"] == pytest.approx(1.0)

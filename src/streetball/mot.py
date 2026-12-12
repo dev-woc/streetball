@@ -11,9 +11,13 @@ rows is `fixtures.py`'s job; scoring them is `track_metrics.py`'s.
 
 from __future__ import annotations
 
+import logging
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 Box = tuple[float, float, float, float]  # x1, y1, x2, y2 in pixels
 
@@ -74,6 +78,53 @@ def read_mot(path: Path) -> list[MotRow]:
             except ValueError as exc:
                 raise ValueError(f"{path}:{lineno}: malformed MOT row {line!r}") from exc
     return rows
+
+
+def sanitize_mot(rows: Iterable[MotRow]) -> list[MotRow]:
+    """Drop the rows that would corrupt a metric, keeping the input's order.
+
+    Upstream MOT ground truth is not always well-formed. TrackID3x3 in
+    particular ships duplicate ``(frame, track_id)`` rows and boxes with a
+    negative width or height. Both break the identity metrics: a duplicated row
+    lets one (gt id, pred id) cell of the global agreement matrix collect more
+    matches than the sequence has detections, so IDTP can exceed the row count
+    and IDFP/IDFN go negative; a negative-area box makes IoU meaningless.
+
+    Three filters, applied in one pass:
+
+    * every field must be finite (drops NaN and +/-inf in any column),
+    * ``w > 0`` and ``h > 0`` (drops negative and zero-area boxes),
+    * the first row wins for a repeated ``(frame, track_id)`` pair.
+
+    The first occurrence is kept rather than the last so a clean prefix of a
+    file is never rewritten by a later duplicate, and order is preserved so
+    ``by_frame`` grouping stays in read order. Clean input comes back as an
+    equal list. Nothing is dropped silently: a count is logged when it happens.
+    """
+    kept: list[MotRow] = []
+    seen: set[tuple[int, int]] = set()
+    n_dropped = 0
+    for row in rows:
+        if not all(
+            math.isfinite(v)
+            for v in (row.frame, row.track_id, row.x, row.y, row.w, row.h, row.conf)
+        ):
+            n_dropped += 1
+            continue
+        if row.w <= 0.0 or row.h <= 0.0:
+            n_dropped += 1
+            continue
+        key = (row.frame, row.track_id)
+        if key in seen:
+            n_dropped += 1
+            continue
+        seen.add(key)
+        kept.append(row)
+    if n_dropped:
+        logger.warning(
+            "sanitize_mot: dropped %d of %d row(s) as unusable", n_dropped, len(kept) + n_dropped
+        )
+    return kept
 
 
 def write_mot(path: Path, rows: Iterable[MotRow]) -> None:
