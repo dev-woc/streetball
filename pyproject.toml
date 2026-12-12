@@ -56,7 +56,10 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["gpu: needs a CUDA device (skipped in CI)"]
+markers = [
+    "gpu: needs a CUDA device (skipped in CI)",
+    "fixtures: needs dataset fixtures under data/fixtures (skipped when absent)",
+]
 
 # Ultralytics' hints don't hold up under strict mode, and CI doesn't install it.
 [[tool.mypy.overrides]]

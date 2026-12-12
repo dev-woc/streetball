@@ -43,18 +43,37 @@
     "name": "SportsMOT",
     "urls": [
       "https://huggingface.co/datasets/MCG-NJU/SportsMOT",
-      "https://arxiv.org/html/2304.05170v1",
-      "https://github.com/halfwinddev/manasaview-benchmark-datasets/blob/master/LICENSE-NOTES.md"
+      "https://github.com/MCG-NJU/SportsMOT",
+      "https://codalab.lisn.upsaclay.fr/competitions/12424#participate",
+      "https://arxiv.org/html/2304.05170v1"
     ],
     "license": "CC BY-NC 4.0",
-    "license_url_or_source": "https://huggingface.co/datasets/MCG-NJU/SportsMOT",
-    "retrieved": "2026-12-10",
-    "content": "Basketball subset of 67,635 frames, 720p, 25 fps, broadcast footage (NCAA, Olympic, pro). Only 30 of the 80 basketball clips ship with ground truth. Reported (not checked against the official repo): no redistribution without written permission.",
+    "license_url_or_source": "https://github.com/MCG-NJU/SportsMOT",
+    "retrieved": "2026-12-12",
+    "content": "Basketball subset of 67,635 frames, 720p, 25 fps, broadcast footage (NCAA, Olympic, pro). Only 30 of the 80 basketball clips ship with ground truth. MOT Challenge 17 layout (splits train 45 / val 45 / test 150; basketball.txt lists the basketball sequences). The upstream README states: \"SportsMOT is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.\" and \"You agree not to distribute the SportsMOT dataset without prior written permission.\"",
     "status": "reference-only",
-    "reason": "Tracking reference only, not to be redistributed.",
-    "local_path": "data/supplementary/sportsmot/",
+    "reason": "Metrics-only tracker eval sanity check for the WAY-147 fixture harness (reference IoU tracker on GT-derived detections, never the WAY-51 reported numbers). Non-commercial and not redistributable: download requires accepting the competition terms on CodaLab, so it can never be automated or cached in CI. See docs/FIXTURES.md.",
+    "local_path": "data/fixtures/sportsmot/",
     "counts_toward_m1": false,
     "collection_method": "Broadcast footage (NCAA, Olympic, pro)."
+  },
+  {
+    "id": "muvy",
+    "name": "MUVY (multi-view user-generated sports video dataset)",
+    "urls": [
+      "https://zenodo.org/records/13883315",
+      "https://github.com/swperfi-project/muvy-dataset-scripts",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC13333307/"
+    ],
+    "license": "CC BY 4.0",
+    "license_url_or_source": "https://zenodo.org/records/13883315",
+    "retrieved": "2026-12-12",
+    "content": "Multi-view user-generated sports video dataset (Pessoa, Alencar, de Freitas, Data in Brief, 2026). Zenodo record version 1.0.0, published 2024-10-03; MUVY_v01.zip is 7.8 GB, md5 607051346013728c1e14dcdd94f319c1, DOI 10.5281/zenodo.13883315. Basketball slice: 5 events, 13 videos, 14,105 frames, 0:07:53, handheld phones from multiple viewpoints, mostly 30 fps (some 25), mostly 1280x720 or 640x360, views not synchronized. Annotations are auto-generated YOLO-World/L detections (conf 0.005, NMS 0.45), visually checked by the authors; there are NO track IDs. Source videos are YouTube Creative Commons videos; use and redistribution \"should be interpreted in accordance with the applicable Creative Commons license terms and YouTube's Terms of Service\". The exact basketball folder name inside the zip is unverified (the Zenodo preview fails with \"Too many files inside the ZIP file\").",
+    "status": "usable",
+    "reason": "Tracker smoke/throughput fixture for the WAY-147 harness, closest to phone-shot style. It has no track-ID ground truth, so it is NOT an IDF1 fixture and produces no accuracy number. Manually downloaded (7.8 GB) and pruned to the basketball folders; never committed. See docs/FIXTURES.md.",
+    "local_path": "data/fixtures/muvy/",
+    "counts_toward_m1": false,
+    "collection_method": "YouTube Creative Commons videos re-annotated by the dataset authors; handheld phone footage from multiple viewpoints."
   },
   {
     "id": "deepsportradar",
