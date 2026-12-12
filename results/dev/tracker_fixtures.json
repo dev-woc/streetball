@@ -1,0 +1,7 @@
+{
+  "label": "DEV FIXTURE (TrackID3x3, GT-derived dets)",
+  "note": "These are dev-fixture numbers on GT-derived detections, NOT reported results and never for the README results table. Reported tracking numbers remain blocked on WAY-50 real footage (WAY-51).",
+  "generated_by": "python scripts/eval_tracker_fixtures.py",
+  "status": "NOT YET GENERATED - run after merge where TrackID3x3 is fetched",
+  "sequences": []
+}
