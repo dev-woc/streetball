@@ -38,9 +38,9 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 | Player mAP@0.5 | 0.757 | 0.959 | ≥ 0.85, +10 pts | `results/ebard_val/coco_yolo11n_640.json`, `ft_yolo11n_640.json` |
 | Ball recall | 0.020 | 0.567 | ≥ 0.75 | same files |
 | Overall mAP@0.5 (player+ball+hoop) | 0.257 | 0.850 | — | same files |
-| Tracking IDF1 | – | – | ≥ 0.70 | **blocked — no tracker exists** (no ByteTrack/DeepSORT code in `src/streetball/`; see Pipeline status) |
-| ID switches / min | – | – | ≤ 1 | blocked, same reason |
-| Shot attempt accuracy | – | – | ≥ 90% | **blocked — no event engine exists** in `src/streetball/` |
+| Tracking IDF1 | – | – | ≥ 0.70 | **blocked — needs WAY-50 real pickup footage (WAY-51); only a reference IoU tracker exists for fixture/harness testing, see [`docs/FIXTURES.md`](docs/FIXTURES.md)** |
+| ID switches / min | – | – | ≤ 1 | blocked, same reason (WAY-51 needs WAY-50 footage) |
+| Shot attempt accuracy | – | – | ≥ 90% | **blocked — no event engine exists yet in `src/streetball/`**, so there is nothing to measure shots with |
 | Make/miss accuracy | – | – | ≥ 85% | blocked, same reason |
 | Rebound attribution | – | – | ≥ 75% | blocked, same reason |
 | Throughput, detector only, PyTorch FP32 @640 | 107.2 fps (9.33ms) | — | — | `results/export_bench.json` |
@@ -53,7 +53,8 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 > WAY-147 wires public datasets (TrackID3x3 Outdoor MOT, SportsMOT, MUVY) in as
 > local dev/CI fixtures so the tracker/event-engine code path can be integration
 > tested now — see [`docs/FIXTURES.md`](docs/FIXTURES.md). They are harness sanity
-> checks (a *reference* IoU tracker on GT-derived detections) and do **not** produce
+> checks that exercise the tracker/event-engine code path and the IDF1/HOTA/fps
+> tooling (a *reference* IoU tracker on GT-derived detections), and do **not** produce
 > the reported IDF1/fps above: those still require WAY-50 real pickup footage, and
 > WAY-51 stays blocked by WAY-50 for its reported numbers.
 

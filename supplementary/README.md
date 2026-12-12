@@ -59,5 +59,8 @@ TrackID3x3 Outdoor MOT GT, SportsMOT and MUVY are also wired in as local dev/CI
 **fixtures** for the tracker/event-engine code path: TrackID3x3 via automatic
 fetch, SportsMOT and MUVY by manual download only (non-redistributable / 7.8 GB).
 They are harness sanity checks, not reported numbers — see
-[`docs/FIXTURES.md`](../docs/FIXTURES.md). MUVY is the newest entry in the
-manifest (`muvy`, status `usable`, `data/fixtures/muvy/`).
+[`docs/FIXTURES.md`](../docs/FIXTURES.md). They do not produce the reported
+IDF1/fps numbers in the README results table; those still require WAY-50 real
+pickup footage, and WAY-51 stays blocked by WAY-50 for its reported numbers.
+MUVY is the newest entry in the manifest (`muvy`, status `usable`,
+`data/fixtures/muvy/`).

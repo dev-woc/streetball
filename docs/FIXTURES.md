@@ -44,13 +44,16 @@ data/fixtures/
 Every loader returns `[]` when its directory is missing, so all fixture tests
 skip cleanly on a machine (or in CI) that has not fetched that dataset.
 
-**UNVERIFIED in this commit.** Upstream TrackID3x3 GT contains rows that break a
-naive oracle check — non-positive-area boxes and duplicate `(frame, id)` rows —
-so the loaders/metrics are expected to sanitize them (drop zero-area boxes,
-de-duplicate `(frame, id)`) before scoring. That sanitization is landing in the
-parallel WAY-147 metric worktree and is **not present in this worktree's code**:
-`read_mot` filters nothing, and `idf1(gt, gt)` on such a row set returns 0.67
-rather than 1.0. Treat the oracle test as expected-pending-merge until it lands.
+Upstream TrackID3x3 GT contains rows that break a naive oracle check —
+non-positive-area boxes and duplicate `(frame, id)` rows — so the metrics
+sanitize their input before scoring. `streetball.mot.sanitize_mot` drops rows
+with any non-finite field, rows with `w <= 0` or `h <= 0`, and repeat
+`(frame, track_id)` pairs (first row wins), logging how many it dropped;
+`streetball.track_metrics.idf1` / `hota` / `id_switches` all call it on `gt`
+and `pred` on entry, so `idf1(gt, gt)` is `1.0` on such a row set. `read_mot`
+itself still filters nothing — sanitization happens in the metrics, not the
+loader. The oracle assertions in `tests/test_fixtures_integration.py` therefore
+hold, but they only run where the fixture data is present (`pytest -m fixtures`).
 
 ## Dataset roles
 
@@ -60,6 +63,10 @@ rather than 1.0. Treat the oracle test as expected-pending-merge until it lands.
 | SportsMOT basketball | metrics-only tracker eval sanity check | yes | CC BY-NC 4.0, **not redistributable** — manual download, never cached in CI |
 | MUVY basketball | tracker smoke/throughput test | **no** | Phone-shot style, but detections are auto YOLO-World with no IDs → no accuracy number possible |
 | E-BARD | detection baseline only | n/a | Single broadcast frames, not MOT sequences — no frame axis to track over, so it is not in the tracker harness |
+
+Every row's source URL and license are in
+[`docs/DATA_SOURCES.md`](DATA_SOURCES.md) and in [Licenses](#licenses-verified-2026-12-12)
+below; all were retrieved 2026-12-12.
 
 ## Fetch
 
@@ -199,9 +206,11 @@ rows with URLs and retrieved dates are in
   preview fails with "Too many files inside the ZIP file". Builder scripts:
   <https://github.com/swperfi-project/muvy-dataset-scripts> (no license file in
   that repo; we don't use its code). Retrieved 2026-12-12.
-- **E-BARD** — CC BY 4.0 annotations on NBA broadcast frames, already documented
-  in [`docs/DATA_SOURCES.md`](DATA_SOURCES.md). Frames, not sequences, so it is
-  skipped for tracker testing and stays the detection baseline.
+- **E-BARD** — CC BY 4.0 annotations on NBA broadcast frames
+  (<https://huggingface.co/datasets/GabrieleGiudici/E-BARD-detection>, retrieved
+  2026-12-12), already documented in [`docs/DATA_SOURCES.md`](DATA_SOURCES.md).
+  Frames, not sequences, so it is skipped for tracker testing and stays the
+  detection baseline.
 
 ## Related
 

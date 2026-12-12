@@ -26,13 +26,14 @@ exists. Fetch, run and layout are documented in [`docs/FIXTURES.md`](FIXTURES.md
 against real data has happened (no network here, `data/` is empty), so this doc
 records no IDF1/HOTA/fps numbers. `scripts/eval_fixtures.py` is how the numbers
 get produced; it runs a *reference* IoU tracker on ground-truth-derived
-detections, which is a harness sanity check, not StreetBall's tracker and not the
-README's reported numbers. Those still require WAY-50 real pickup footage;
-WAY-51 stays blocked by WAY-50 for its reported numbers.
+detections, which is a harness sanity check of the IDF1/HOTA/fps tooling, not
+StreetBall's tracker and not the README's reported numbers. Those still require
+WAY-50 real pickup footage; WAY-51 stays blocked by WAY-50 for its reported
+numbers.
 
 | Dataset | Local path | Fetch method | Retrieved | Role |
 |---|---|---|---|---|
-| TrackID3x3 Outdoor MOT GT | `data/fixtures/trackid3x3/Outdoor/MOT/IMG_0104.txt`…`IMG_0115.txt` | Automatic: `python3 scripts/fetch_fixtures.py trackid3x3` (12 files, from GitHub raw). CI fetches only `IMG_0104.txt` and caches it. Writes `data/fixtures/trackid3x3/FETCH.json` (url, sha256, bytes, retrieved). | 2026-12-12 | Domain fixture + oracle/sanity check. Has real per-player track IDs, so it is the IDF1/HOTA fixture. |
+| TrackID3x3 Outdoor MOT GT | `data/fixtures/trackid3x3/Outdoor/MOT/IMG_0104.txt`…`IMG_0115.txt` | Automatic: `python3 scripts/fetch_fixtures.py trackid3x3` (12 files, from [GitHub raw](https://raw.githubusercontent.com/open-starlab/TrackID3x3/main/ground_truth/Outdoor/MOT/IMG_0104.txt), repo [open-starlab/TrackID3x3](https://github.com/open-starlab/TrackID3x3)). CI fetches only `IMG_0104.txt` and caches it. Writes `data/fixtures/trackid3x3/FETCH.json` (url, sha256, bytes, retrieved). | 2026-12-12 | Domain fixture + oracle/sanity check. Has real per-player track IDs, so it is the IDF1/HOTA fixture. |
 | SportsMOT basketball | `data/fixtures/sportsmot/**/seqinfo.ini` + `gt/gt.txt` | **Manual only.** Accept the terms at [CodaLab](https://codalab.lisn.upsaclay.fr/competitions/12424#participate), download, place under the local path. `scripts/fetch_fixtures.py sportsmot` prints these instructions and the license. | 2026-12-12 | Metrics-only tracker eval sanity check. Never redistributed, never cached in CI; tests skip in CI. |
 | MUVY basketball | `data/fixtures/muvy/**/detections_info.txt` | **Manual only.** Download `MUVY_v01.zip` (7.8 GB, md5 `607051346013728c1e14dcdd94f319c1`) from [Zenodo](https://zenodo.org/records/13883315), verify with `scripts/fetch_fixtures.py muvy --zip …`, then extract only the basketball folders. | 2026-12-12 | Tracker smoke/throughput fixture. Its boxes are auto-generated YOLO-World detections with **no track IDs**, so it is not an IDF1 fixture. |
 
