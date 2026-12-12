@@ -43,6 +43,11 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 | Shot attempt accuracy | – | – | ≥ 90% | **blocked — no event engine exists** in `src/streetball/` |
 | Make/miss accuracy | – | – | ≥ 85% | blocked, same reason |
 | Rebound attribution | – | – | ≥ 75% | blocked, same reason |
+| Throughput, detector only, PyTorch FP32 @640 | 107.2 fps (9.33ms) | — | — | `results/export_bench.json` |
+| Throughput, detector only, PyTorch FP32 @1920×1088 | 30.6 fps (32.6ms) | — | — | `results/export_bench.json` |
+| Throughput, detector only, ONNX Runtime (CUDA EP) @640 | 118.7 fps (8.42ms) | — | — | `results/export_bench.json` |
+| Throughput, detector only, TensorRT FP16 | **not available — see blocker below** | — | TBD on GTX 1060 | `results/tensorrt_build_log.txt` |
+| Throughput, full pipeline @1080p, end to end | – | – | ≥ 30 fps (MVP target) | **blocked — tracking/event/output stages don't exist yet; only the detector has been measured** |
 
 > **Tracking rows are still blocked, and fixtures don't unblock them.**
 > WAY-147 wires public datasets (TrackID3x3 Outdoor MOT, SportsMOT, MUVY) in as
@@ -51,11 +56,6 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 > checks (a *reference* IoU tracker on GT-derived detections) and do **not** produce
 > the reported IDF1/fps above: those still require WAY-50 real pickup footage, and
 > WAY-51 stays blocked by WAY-50 for its reported numbers.
-| Throughput, detector only, PyTorch FP32 @640 | 107.2 fps (9.33ms) | — | — | `results/export_bench.json` |
-| Throughput, detector only, PyTorch FP32 @1920×1088 | 30.6 fps (32.6ms) | — | — | `results/export_bench.json` |
-| Throughput, detector only, ONNX Runtime (CUDA EP) @640 | 118.7 fps (8.42ms) | — | — | `results/export_bench.json` |
-| Throughput, detector only, TensorRT FP16 | **not available — see blocker below** | — | TBD on GTX 1060 | `results/tensorrt_build_log.txt` |
-| Throughput, full pipeline @1080p, end to end | – | – | ≥ 30 fps (MVP target) | **blocked — tracking/event/output stages don't exist yet; only the detector has been measured** |
 
 ### TensorRT FP16 on this GPU: confirmed blocker, not a workaround
 

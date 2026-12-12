@@ -28,6 +28,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+
 from streetball.fixtures import (
     FixtureSeq,
     fixture_root,
@@ -42,6 +43,8 @@ from streetball.tracking import IouTracker, run_tracker
 pytestmark = pytest.mark.fixtures
 
 # Cap per-sequence work so CI stays fast. TrackID3x3 Outdoor clips are ~30 fps.
+# The cap is for CI speed only; degenerate/duplicate upstream rows are covered by
+# unit regression tests in tests/test_track_metrics.py and tests/test_mot.py.
 MAX_FRAMES = 600
 
 REFERENCE_IOW_THR = 0.3
