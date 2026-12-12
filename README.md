@@ -40,7 +40,7 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 | Overall mAP@0.5 (player+ball+hoop) | 0.257 | 0.850 | — | same files |
 | Tracking IDF1 | – | – | ≥ 0.70 | **blocked — needs WAY-50 real pickup footage (WAY-51); only a reference IoU tracker exists for fixture/harness testing, see [`docs/FIXTURES.md`](docs/FIXTURES.md)** |
 | ID switches / min | – | – | ≤ 1 | blocked, same reason (WAY-51 needs WAY-50 footage) |
-| Shot attempt accuracy | – | – | ≥ 90% | **blocked — no event engine exists yet in `src/streetball/`**, so there is nothing to measure shots with |
+| Shot attempt accuracy | – | – | ≥ 90% | **blocked — rule-based event engine v0 exists (`src/streetball/events.py`, synthetic tests only, see [docs/EVENTS.md](docs/EVENTS.md)); accuracy needs labelled WAY-50 real games (WAY-51)** |
 | Make/miss accuracy | – | – | ≥ 85% | blocked, same reason |
 | Rebound attribution | – | – | ≥ 75% | blocked, same reason |
 | Throughput, detector only, PyTorch FP32 @640 | 107.2 fps (9.33ms) | — | — | `results/export_bench.json` |
@@ -159,7 +159,7 @@ tracking + the event engine first.
 
 Full M6 (deploy + demo, ≥30fps 1080p end to end, FR-13 annotated video with
 IDs and event labels) depends on PRD milestones **M1 (film — not started),
-M2 (tracking — not implemented), M3 (event engine — not implemented), and M4
+M2 (tracking — not implemented), M3 (event engine — v0 rules implemented, synthetic-tested; no real-game accuracy), and M4
 (output — not implemented)**. None of those exist in `src/streetball/` yet
 (only `baseline.py`/`classes.py`/`train.py` — detection code). What's real
 today is the ONNX export (`weights/export/best.onnx`), the TensorRT findings

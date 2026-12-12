@@ -140,10 +140,13 @@ skipping via `pytest.skip(...)` when their loader returns `[]`:
 - **E-BARD** — no tracker test. It is single broadcast frames, not MOT
   sequences, so it does not fit tracker testing and stays the detection baseline
   only.
-- **Event engine** — no test. None of these datasets carry shot/rebound event
-  labels, so the event-engine path can only receive tracker output once WAY-51
-  exists. There is nothing to assert against; inventing event tests here would
-  be inventing a metric.
+- **Event engine** — synthetic tests only. The engine now exists
+  (`src/streetball/events.py`) and is tested on synthetic sequences in
+  `tests/test_events.py`. A fixture-based event test is still skipped because no
+  fixture has timestamped, track-aligned event labels. See [EVENTS.md](EVENTS.md).
+  - TrackID3x3, SportsMOT, MUVY: tracks or detections only, no events.
+  - E-BARD detection: boxes on isolated frames, no events or timestamps.
+  - BARD: per-clip play-by-play only, no frame timestamps, boxes or track IDs.
 
 ## CI
 
