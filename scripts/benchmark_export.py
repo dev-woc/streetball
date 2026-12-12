@@ -44,8 +44,8 @@ if os.path.isdir(_nvidia_lib_root) and not os.environ.get("_STREETBALL_LD_PATCHE
     os.environ["_STREETBALL_LD_PATCHED"] = "1"
     os.execv(sys.executable, [sys.executable] + sys.argv)
 
-import cv2
-import numpy as np
+import cv2  # noqa: E402 -- must follow the LD_LIBRARY_PATH re-exec above
+import numpy as np  # noqa: E402
 
 PT_WEIGHTS = os.path.join(REPO, "runs/train/ebard_yolo11n_640/weights/best.pt")
 ONNX_WEIGHTS = os.path.join(REPO, "weights/export/best.onnx")
