@@ -14,11 +14,9 @@ verbatim error -- numbers are never fabricated/estimated.
 import glob
 import json
 import os
+import sys
 import time
 import traceback
-
-import cv2
-import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,11 +24,15 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # dlopens CUDA/cuDNN .so files at import time. torch's bundled nvidia-*-cu12
 # wheels ship the matching libcublas.so.12 / libcudnn.so.9 / libnvrtc.so.12
 # etc, but they live under site-packages/nvidia/*/lib, which is not on
-# LD_LIBRARY_PATH by default. Add them before importing onnxruntime so the
-# CUDAExecutionProvider actually loads instead of silently falling back to
-# CPU (which happened with system/global CUDA 13 libs missing).
+# LD_LIBRARY_PATH by default. Mutating os.environ["LD_LIBRARY_PATH"] from
+# inside the already-running process does NOT reliably affect ld.so's
+# search path for onnxruntime's dlopen on every system (seen on PAX:
+# get_available_providers() still listed CUDAExecutionProvider, but
+# InferenceSession() silently fell back to CPU) -- so re-exec the
+# interpreter once with the right LD_LIBRARY_PATH actually set in the
+# environment before any CUDA/ORT import happens.
 _nvidia_lib_root = os.path.join(REPO, ".venv/lib/python3.12/site-packages/nvidia")
-if os.path.isdir(_nvidia_lib_root):
+if os.path.isdir(_nvidia_lib_root) and not os.environ.get("_STREETBALL_LD_PATCHED"):
     _extra_lib_dirs = [
         os.path.join(_nvidia_lib_root, sub, "lib")
         for sub in os.listdir(_nvidia_lib_root)
@@ -39,6 +41,11 @@ if os.path.isdir(_nvidia_lib_root):
     os.environ["LD_LIBRARY_PATH"] = ":".join(
         _extra_lib_dirs + [os.environ.get("LD_LIBRARY_PATH", "")]
     )
+    os.environ["_STREETBALL_LD_PATCHED"] = "1"
+    os.execv(sys.executable, [sys.executable] + sys.argv)
+
+import cv2
+import numpy as np
 
 PT_WEIGHTS = os.path.join(REPO, "runs/train/ebard_yolo11n_640/weights/best.pt")
 ONNX_WEIGHTS = os.path.join(REPO, "weights/export/best.onnx")
@@ -177,22 +184,19 @@ def bench_onnxruntime(frame):
 
 
 def bench_tensorrt(frame):
-    """Only attempted if a .engine file exists AND tensorrt is importable."""
-    engine_path = os.path.join(REPO, "runs/train/ebard_yolo11n_640/weights/best.engine")
-    results = []
-    if not os.path.exists(engine_path):
-        return [
-            {
-                "backend": "tensorrt",
-                "input_size": f"{w}x{h}",
-                "status": "failed",
-                "error": (
-                    "No .engine file was produced (TensorRT build failed on this "
-                    "Pascal/sm_61 GPU). See tensorrt_build_log for the verbatim error."
-                ),
-            }
-            for (w, h) in INPUT_SIZES
-        ]
+    """Only attempted if a .engine file exists AND tensorrt is importable.
+
+    Each input size needs its *own* engine: a static-shape TensorRT engine
+    only accepts the exact HxW it was built for, so a 640x640 engine cannot
+    be reused to produce a real 1920x1088 number (see WAY-49 caveat (2)) --
+    this maps each INPUT_SIZES entry to the engine built for that shape.
+    """
+    engine_paths = {
+        (640, 640): os.path.join(REPO, "runs/train/ebard_yolo11n_640/weights/best.engine"),
+        (1920, 1088): os.path.join(
+            REPO, "runs/train/ebard_yolo11n_640/weights/best_1088x1920.engine"
+        ),
+    }
     try:
         import tensorrt  # noqa: F401
     except Exception as e:
@@ -207,10 +211,22 @@ def bench_tensorrt(frame):
         ]
     from ultralytics import YOLO
 
-    model = YOLO(engine_path)
+    results = []
     for w, h in INPUT_SIZES:
         entry = {"backend": "tensorrt", "input_size": f"{w}x{h}"}
+        engine_path = engine_paths.get((w, h))
+        if engine_path is None or not os.path.exists(engine_path):
+            entry.update(
+                status="failed",
+                error=(
+                    f"No .engine file built for {w}x{h} at {engine_path} "
+                    "(TensorRT build failed or was never run for this shape on this GPU)."
+                ),
+            )
+            results.append(entry)
+            continue
         try:
+            model = YOLO(engine_path)
             lb = letterbox(frame, (w, h))
             for _ in range(N_WARMUP):
                 model.predict(lb, imgsz=(h, w), device=0, verbose=False)
@@ -227,6 +243,7 @@ def bench_tensorrt(frame):
                 mean_latency_ms=mean_ms,
                 p50_ms=p50,
                 p95_ms=p95,
+                engine_path=os.path.relpath(engine_path, REPO),
             )
         except Exception as e:
             entry.update(
