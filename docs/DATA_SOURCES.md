@@ -93,5 +93,10 @@ Notes:
 - Class mapping (`src/streetball/classes.py`): referee → player, since pickup has no refs.
 - Ultralytics is AGPL-3.0, so this repo must be AGPL-compatible if it ships Ultralytics
   code or weights.
+- **BARD, not used as an event fixture** (https://github.com/GabrieleGiudic/BARD, CC BY 4.0,
+  retrieved 2026-12-12). It has only per-clip, multi-label play-by-play (player jersey
+  number, action, result, assisted, other_player, colour), with no timestamps, boxes or
+  track IDs, so it cannot be aligned to tracker output. We do not fetch it. See
+  [EVENTS.md](EVENTS.md).
 - Sources checked and rejected or reference-only (APIDIS, DeepSportradar, NBA SportVU,
   Roboflow, Wikimedia) are documented in [`supplementary/`](../supplementary/README.md).
