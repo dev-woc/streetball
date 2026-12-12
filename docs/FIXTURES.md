@@ -44,6 +44,14 @@ data/fixtures/
 Every loader returns `[]` when its directory is missing, so all fixture tests
 skip cleanly on a machine (or in CI) that has not fetched that dataset.
 
+**UNVERIFIED in this commit.** Upstream TrackID3x3 GT contains rows that break a
+naive oracle check — non-positive-area boxes and duplicate `(frame, id)` rows —
+so the loaders/metrics are expected to sanitize them (drop zero-area boxes,
+de-duplicate `(frame, id)`) before scoring. That sanitization is landing in the
+parallel WAY-147 metric worktree and is **not present in this worktree's code**:
+`read_mot` filters nothing, and `idf1(gt, gt)` on such a row set returns 0.67
+rather than 1.0. Treat the oracle test as expected-pending-merge until it lands.
+
 ## Dataset roles
 
 | Dataset | Role | Track IDs? | Why |
