@@ -20,6 +20,9 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 > real progress against it.
 >
 > Public data found while filming is pending: [`supplementary/README.md`](supplementary/README.md) — a supplement, not a replacement for M1 footage.
+>
+> Public datasets are wired in as tracker/event-engine test fixtures (WAY-147):
+> [`docs/FIXTURES.md`](docs/FIXTURES.md).
 
 ## Results
 
@@ -40,6 +43,14 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 | Shot attempt accuracy | – | – | ≥ 90% | **blocked — no event engine exists** in `src/streetball/` |
 | Make/miss accuracy | – | – | ≥ 85% | blocked, same reason |
 | Rebound attribution | – | – | ≥ 75% | blocked, same reason |
+
+> **Tracking rows are still blocked, and fixtures don't unblock them.**
+> WAY-147 wires public datasets (TrackID3x3 Outdoor MOT, SportsMOT, MUVY) in as
+> local dev/CI fixtures so the tracker/event-engine code path can be integration
+> tested now — see [`docs/FIXTURES.md`](docs/FIXTURES.md). They are harness sanity
+> checks (a *reference* IoU tracker on GT-derived detections) and do **not** produce
+> the reported IDF1/fps above: those still require WAY-50 real pickup footage, and
+> WAY-51 stays blocked by WAY-50 for its reported numbers.
 | Throughput, detector only, PyTorch FP32 @640 | 107.2 fps (9.33ms) | — | — | `results/export_bench.json` |
 | Throughput, detector only, PyTorch FP32 @1920×1088 | 30.6 fps (32.6ms) | — | — | `results/export_bench.json` |
 | Throughput, detector only, ONNX Runtime (CUDA EP) @640 | 118.7 fps (8.42ms) | — | — | `results/export_bench.json` |

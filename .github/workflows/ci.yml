@@ -16,4 +16,12 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy src
+      # WAY-147: cache the TrackID3x3 Outdoor MOT ground truth so the tracker
+      # fixture tests can run. SportsMOT and MUVY are not redistributable, so
+      # their fixture tests skip here.
+      - uses: actions/cache@v4
+        with:
+          path: data/fixtures/trackid3x3
+          key: trackid3x3-gt-v1
+      - run: uv run python scripts/fetch_fixtures.py trackid3x3 --files IMG_0104.txt
       - run: uv run pytest -m "not gpu"
