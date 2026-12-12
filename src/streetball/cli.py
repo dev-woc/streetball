@@ -56,6 +56,13 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--name", default="ebard_yolo11n_640")
     t.add_argument("--seed", type=int, default=0)
 
+    ev = sub.add_parser("events", help="detect shots, rebounds and possession changes (M3 v0)")
+    ev.add_argument("--players", type=Path, required=True, help="player tracks, MOT file")
+    ev.add_argument("--ball", type=Path, required=True, help="ball tracks, MOT file")
+    ev.add_argument("--hoop", required=True, help="hoop box as x1,y1,x2,y2 pixels")
+    ev.add_argument("--fps", type=float, default=30.0)
+    ev.add_argument("--out", type=Path, default=Path("results/events"))
+
     args = parser.parse_args(argv)
 
     if args.cmd == "doctor":
@@ -105,6 +112,33 @@ def main(argv: list[str] | None = None) -> int:
             args.data, args.model, args.imgsz, args.epochs, args.batch, args.name, args.seed
         )
         print(out)
+        return 0
+    if args.cmd == "events":
+        from collections import Counter
+
+        from streetball.events import (
+            EventConfig,
+            box_score,
+            detect_events,
+            write_box_score_csv,
+            write_events_jsonl,
+        )
+        from streetball.mot import read_mot
+
+        try:
+            x1, y1, x2, y2 = (float(v) for v in args.hoop.split(","))
+        except ValueError:
+            parser.error("--hoop must be 4 comma-separated numbers: x1,y1,x2,y2")
+        events = detect_events(
+            read_mot(args.players),
+            read_mot(args.ball),
+            (x1, y1, x2, y2),
+            EventConfig(fps=args.fps),
+        )
+        write_events_jsonl(args.out / "events.jsonl", events)
+        score = box_score(events)
+        write_box_score_csv(args.out / "box_score.csv", score)
+        print(json.dumps({"events": len(events), **Counter(e.type for e in events)}))
         return 0
     return 2
 
