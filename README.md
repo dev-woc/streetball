@@ -43,13 +43,15 @@ event engine (shots, makes, rebounds, possessions) → box score, shot chart, an
 | Throughput, detector only, PyTorch FP32 @640 | 107.2 fps (9.33ms) | — | — | `results/export_bench.json` |
 | Throughput, detector only, PyTorch FP32 @1920×1088 | 30.6 fps (32.6ms) | — | — | `results/export_bench.json` |
 | Throughput, detector only, ONNX Runtime (CUDA EP) @640 | 118.7 fps (8.42ms) | — | — | `results/export_bench.json` |
-| Throughput, detector only, TensorRT FP16 | **not available — see blocker below** | — | TBD on GTX 1060 | `results/tensorrt_build_log.txt` |
+| Throughput, detector only, TensorRT FP16 (GTX 1060) | **not available — Pascal dropped, see below** | — | — | n/a on this GPU |
+| Throughput, detector only, TensorRT FP16 @640 (**RTX 4080, sm_89**) | 850.8 fps (1.18ms) | — | — | `results/pax/export_bench.json` |
+| Throughput, detector only, TensorRT FP16 @1920×1088 (**RTX 4080, sm_89**) | 437.3 fps (2.29ms) | — | — | `results/pax/export_bench.json` |
 | Throughput, full pipeline @1080p, end to end | – | – | ≥ 30 fps (MVP target) | **blocked — tracking/event/output stages don't exist yet; only the detector has been measured** |
 
-### TensorRT FP16 on this GPU: confirmed blocker, not a workaround
+### TensorRT FP16: not on the GTX 1060, measured for real on PAX's RTX 4080
 
 TensorRT (pip `tensorrt==11.5.0.63`, the newest wheel for Python 3.12) refuses
-to build an engine for this GTX 1060 (Pascal, sm_61, compute capability 6.1):
+to build an engine for this dev GTX 1060 (Pascal, sm_61, compute capability 6.1):
 
 ```
 [TRT] [E] [caskUtils.cpp::smVersionToString::1077] Error Code 2: Internal Error
@@ -65,10 +67,72 @@ fallback, `tensorrt==8.6.1` (last version with documented Pascal support),
 has no `cp312` wheel on the NVIDIA pip index — only `cp36`–`cp311`. Building
 from source or downgrading the whole venv to Python 3.11 to chase a 5-year-old
 TensorRT release isn't worth it for a 1060 that will be retired before this
-project ships. **Conclusion: TensorRT FP16 deployment is off the table on
-this dev GPU; the real options for M6 are PyTorch or ONNX Runtime (CUDA EP),
-which already beats PyTorch slightly at 640×640 — 118.7 vs 107.2 fps.** Full
-log: `results/tensorrt_build_log.txt`.
+project ships.
+
+**Dev/CI stays on the GTX 1060 with ONNX Runtime CUDA EP** (118.7 fps @640,
+already beats PyTorch FP32 on this card) — that's the documented, working M3/M6
+local-dev deploy path, unaffected by any of this.
+
+**TensorRT FP16 deployment numbers are real, measured on a second machine**:
+`john`'s desktop ("PAX", RTX 4080, sm_89), with his explicit OK for StreetBall
+export/benchmark work there (never training). `scripts/pax_gpu.sh` drives it
+over Tailscale SSH — see "TensorRT FP16 on PAX (RTX 4080)" below for the
+workflow and `results/pax/export_bench.json` for the raw numbers. **A
+`.engine` file is tied to the exact GPU architecture it was built on**: an
+engine built on sm_89 will not load on sm_61 (or vice versa), so these
+numbers are always reported as "RTX 4080 (sm_89)", never attributed to the
+1060.
+
+### TensorRT FP16 on PAX (RTX 4080)
+
+`scripts/pax_gpu.sh` is a thin wrapper around SSH + rsync for running GPU
+export/benchmark jobs on PAX without a manual tunnel each time:
+
+```bash
+scripts/pax_gpu.sh check            # reachability + VRAM headroom (refuses <3GB free)
+scripts/pax_gpu.sh sync             # push code + weights + public ebard val set only
+scripts/pax_gpu.sh run '<cmd>'      # run in the remote repo venv (foreground)
+scripts/pax_gpu.sh bg  '<cmd>' NAME # run detached, log -> runs/remote/NAME.log
+scripts/pax_gpu.sh log NAME         # tail a detached job's log
+scripts/pax_gpu.sh pull             # pull results/ + runs/ back here
+```
+
+Rules this script enforces or documents: PAX is John's daily-driver box — his
+`llama-server` normally holds ~10.5GB of the 16GB VRAM, so only the free
+remainder (usually ~4-5GB) is available, `check` refuses to proceed below
+3GB free, and nothing here ever stops his processes. Only the public E-BARD
+val split is synced — raw StreetBall game footage never leaves this machine.
+Scope John approved: occasional TensorRT export/benchmark runs for
+StreetBall; **training on PAX is explicitly not covered** and would need a
+separate OK.
+
+To reproduce the numbers above: `sync`, then build an engine per input size
+(a static-shape TensorRT engine only accepts the exact HxW it was built
+for — `scripts/benchmark_export.py`'s `bench_tensorrt()` maps each
+benchmarked size to its own `.engine` file), then `run` the benchmark and
+`pull` the results:
+
+```bash
+scripts/pax_gpu.sh sync
+scripts/pax_gpu.sh bg 'uv run yolo export model=runs/train/ebard_yolo11n_640/weights/best.pt format=engine half=True imgsz=640 device=0' trt_640
+scripts/pax_gpu.sh bg 'uv run yolo export model=runs/train/ebard_yolo11n_640/weights/best.pt format=engine half=True imgsz=1088,1920 device=0' trt_1080p
+# after both finish, rename best.engine -> best_1088x1920.engine for the 1080p one
+scripts/pax_gpu.sh bg 'uv run python scripts/benchmark_export.py' bench
+scripts/pax_gpu.sh log bench
+scripts/pax_gpu.sh pull
+```
+
+Two measurement caveats from the first PAX run were found and fixed before
+these numbers were accepted: (1) the onnxruntime-gpu row was silently
+falling back to CPU because the latest wheel wants CUDA 13/cuDNN 9 system
+libs PAX doesn't have — pinned to `onnxruntime-gpu==1.20.2` (CUDA 12.x/cuDNN
+9.x, matching PAX's torch cu126 build) in `pax_gpu.sh`'s `sync` step, and
+`benchmark_export.py` now re-execs itself with `LD_LIBRARY_PATH` actually set
+in the environment (mutating `os.environ` from inside the already-running
+interpreter didn't reliably affect onnxruntime's `dlopen` on this system).
+(2) The original "1920x1088" TensorRT row was reusing the 640 engine's fixed
+shape, so it wasn't a real 1080p measurement — fixed by building a dedicated
+`imgsz=1088,1920` engine and benchmarking each size against its own engine.
 
 ### Detector-only annotated demo
 
@@ -86,9 +150,10 @@ IDs and event labels) depends on PRD milestones **M1 (film — not started),
 M2 (tracking — not implemented), M3 (event engine — not implemented), and M4
 (output — not implemented)**. None of those exist in `src/streetball/` yet
 (only `baseline.py`/`classes.py`/`train.py` — detection code). What's real
-today is the ONNX export (`weights/export/best.onnx`), the TensorRT blocker
-finding above, and the detector-only benchmark/demo. The rest of this row
-can't be honestly filled until M1–M4 land.
+today is the ONNX export (`weights/export/best.onnx`), the TensorRT findings
+above (Pascal-blocked on dev, FP16-measured on PAX's RTX 4080), and the
+detector-only benchmark/demo. The rest of this row can't be honestly filled
+until M1–M4 land.
 
 ## Setup
 

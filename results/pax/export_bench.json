@@ -1,0 +1,59 @@
+[
+  {
+    "backend": "pytorch",
+    "input_size": "640x640",
+    "status": "ok",
+    "mean_fps": 387.4441879796912,
+    "mean_latency_ms": 2.5810169077885803,
+    "p50_ms": 2.529060991946608,
+    "p95_ms": 2.8034618953824975
+  },
+  {
+    "backend": "pytorch",
+    "input_size": "1920x1088",
+    "status": "ok",
+    "mean_fps": 226.2282737785465,
+    "mean_latency_ms": 4.420313974454378,
+    "p50_ms": 4.392937989905477,
+    "p95_ms": 4.664687383046839
+  },
+  {
+    "backend": "onnxruntime[CUDAExecutionProvider]",
+    "input_size": "640x640",
+    "status": "ok",
+    "mean_fps": 557.344394153159,
+    "mean_latency_ms": 1.7942227651171077,
+    "p50_ms": 1.7527710006106645,
+    "p95_ms": 1.9936643075197935,
+    "actual_providers": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  {
+    "backend": "onnxruntime[CUDAExecutionProvider]",
+    "input_size": "1920x1088",
+    "status": "failed",
+    "error": "InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: images for the following indices\n index: 2 Got: 1088 Expected: 640\n index: 3 Got: 1920 Expected: 640\n Please fix either the inputs/outputs or the model.\nTraceback (most recent call last):\n  File \"/home/john/jordan-gpu/streetball/scripts/benchmark_export.py\", line 154, in bench_onnxruntime\n    sess.run(None, {input_name: blob})\n  File \"/home/john/jordan-gpu/streetball/.venv/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 266, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: images for the following indices\n index: 2 Got: 1088 Expected: 640\n index: 3 Got: 1920 Expected: 640\n Please fix either the inputs/outputs or the model.\n"
+  },
+  {
+    "backend": "tensorrt",
+    "input_size": "640x640",
+    "status": "ok",
+    "mean_fps": 850.8443655849924,
+    "mean_latency_ms": 1.1753030759185397,
+    "p50_ms": 1.156063488451764,
+    "p95_ms": 1.322250787052326,
+    "engine_path": "runs/train/ebard_yolo11n_640/weights/best.engine"
+  },
+  {
+    "backend": "tensorrt",
+    "input_size": "1920x1088",
+    "status": "ok",
+    "mean_fps": 437.3469037018211,
+    "mean_latency_ms": 2.2865144157549366,
+    "p50_ms": 2.2580719814868644,
+    "p95_ms": 2.5297935033449903,
+    "engine_path": "runs/train/ebard_yolo11n_640/weights/best_1088x1920.engine"
+  }
+]
