@@ -215,6 +215,14 @@ rows with URLs and retrieved dates are in
   Frames, not sequences, so it is skipped for tracker testing and stays the
   detection baseline.
 
+## Tracker (WAY-154)
+
+The WAY-154 `ByteTracker` is documented in [`docs/TRACKER.md`](TRACKER.md).
+`IouTracker` remains the reference baseline: `tests/test_tracker_fixtures.py` compares
+`ByteTracker` against it on TrackID3x3, and `scripts/eval_tracker_fixtures.py` writes the
+dev-only comparison to `results/dev/tracker_fixtures.json` (labelled
+`DEV FIXTURE (TrackID3x3, GT-derived dets)`, never a reported result).
+
 ## Related
 
 - [`docs/DATA_SOURCES.md`](DATA_SOURCES.md) — every source, license and use.
